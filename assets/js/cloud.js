@@ -20,6 +20,7 @@ const SYNC_KEYS = {
   'soulmask-tier-weapon-v2': 'replace',
   'soulmask-tier-mask-v2': 'replace',
   'soulmask-tier-lists': 'replace',
+  'soulmask-tier-talent-v1': 'replace', // tier list de talentos com ícones (ids)
   talents_favorites_v2: 'union',
   'soulmask-map-markers': 'replace',
   'soulmask-map-visited': 'replace',

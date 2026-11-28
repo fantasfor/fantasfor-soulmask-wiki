@@ -109,6 +109,98 @@ body .fav-toggle.is-compact {
   font-size: 0.72rem;
 }
 
+/* caixa de dica decorada (info-tip.js): a mesma da dica de talentos do Builder Maker (pages/builder-maker.html),
+   repetida aqui para valer também na Comunidade e na Tier List */
+.talent-tip {
+  position: fixed;
+  z-index: 10000;
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border: 1px solid #686e73;
+  border-top: 3px solid var(--tip-color, #ecd760);
+  background: #111212;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  color: #d9d2c5;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.talent-tip[hidden] {
+  display: none;
+}
+
+.talent-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.talent-tip-head img {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  object-fit: contain;
+}
+
+.talent-tip-head strong {
+  display: block;
+  color: #ecd760;
+  font-family: "Cinzel", serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.talent-tip-head span {
+  color: var(--tip-color, #90d1ee);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.talent-tip p {
+  margin: 0;
+}
+
+/* build publicada: quadrados de ícone (equipamento, talentos, maestria, alimentos) */
+.bc-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.bc-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 4px;
+  border: 1px solid #3a3d40;
+  background: #191a1a;
+  cursor: help;
+  transition: border-color 160ms ease;
+}
+
+.bc-icon:hover,
+.bc-icon:focus-visible {
+  border-color: #90d1ee;
+  outline: none;
+}
+
+.bc-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bc-icon.is-empty {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
 /* "Publicado em ... · atualizado em ..." (social.js dateLine) nos cards e janelas da comunidade */
 .social-date-line {
   display: block;

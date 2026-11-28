@@ -9,6 +9,7 @@ import { loadFirebase, getUser, onUser, requireUser, publicName } from '../cloud
 import { summarize, starsDisplay } from '../ratings.js';
 import { reviewsHtml, bindReviews, cardStats, score, docTime, dateLine } from '../social.js';
 import { favButton, bindFavButtons } from '../favorites.js';
+import { bindInfoTip, hideInfoTip } from '../info-tip.js';
 import { compact, toBase64Url, fromBase64Url } from './builder.js';
 
 const DRAFT_KEY = 'soulmask_builder_draft_v3'; // build aberta no editor (gravada pelo builder.js)
@@ -45,8 +46,14 @@ export function decodeBuild(code) {
 let catalog = null;
 export function loadBuildCatalog() {
   if (!catalog) {
-    catalog = Promise.all([loadData('talents'), loadIndex('masks'), loadIndex('weapons'), loadIndex('armor-pieces'), loadData('meta')])
-      .then(([talents, masks, weapons, pieces, meta]) => ({ talents: new Map(talents.map((x) => [String(x.id), x])), masks, weapons, pieces, meta }))
+    catalog = Promise.all([
+      loadData('talents'), loadIndex('masks'), loadIndex('weapons'), loadIndex('armor-pieces'), loadData('meta'),
+      loadIndex('foods').catch(() => new Map()), loadData('mastery').catch(() => ({ skills: [] }))
+    ])
+      .then(([talents, masks, weapons, pieces, meta, foods, mastery]) => ({
+        talents: new Map(talents.map((x) => [String(x.id), x])), masks, weapons, pieces, meta, foods,
+        mastery: new Map((mastery.skills || []).map((s) => [String(s.idx), s]))
+      }))
       .catch((e) => { catalog = null; throw e; });
   }
   return catalog;
@@ -69,12 +76,39 @@ export function buildPreview(cat, code, { full = false } = {}) {
       <span class="bc-mini-icons bc-mini-talents">${talents.slice(0, 10).map((x) => icon(x)).join('')}</span>
     </span>`;
   }
+  // janela da build: quadrados com os ícones; o nome e a descrição aparecem na caixa de dica (info-tip.js)
+  const foods = (Array.isArray(b.f) ? b.f : []).map((id) => cat.foods?.get(String(id))).filter(Boolean);
+  const mastery = Object.values(b.z && typeof b.z === 'object' ? b.z : {}).flat().map((i) => cat.mastery?.get(String(i))).filter(Boolean);
+  const square = (kind, x, id) => `<span class="bc-icon" tabindex="0" data-tip="${kind}:${esc(id)}" aria-label="${esc(pick(x, 'name'))}">${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy" />` : esc(pick(x, 'name'))}</span>`;
+  const block = (title, list) => (list.length ? `<h3 class="bc-full-title">${esc(title)}</h3><div class="bc-icons">${list.join('')}</div>` : '');
   return `<div class="bc-full">
     ${cls ? `<p class="bc-full-class"><strong>${esc(t('builder.class'))}:</strong> ${esc(cls)}</p>` : ''}
-    <div class="bc-full-gear">${[mask, ...weapons, ...armor].filter(Boolean).map((x) => `<span class="bc-gear">${icon(x)}<span>${esc(pick(x, 'name'))}</span></span>`).join('')}</div>
-    ${talents.length ? `<h3 class="bc-full-title">${esc(t('bc.talents'))}</h3>
-      <ul class="bc-talents">${talents.map((x) => `<li>${icon(x)}<span>${esc(pick(x, 'name'))}</span></li>`).join('')}</ul>` : ''}
+    ${block(t('bc.gear'), [
+      ...(mask ? [square('mask', mask, mask.id)] : []),
+      ...weapons.map((w) => square('weapon', w, w.id)),
+      ...armor.map((p) => square('piece', p, p.id))
+    ])}
+    ${block(t('bc.talents'), talents.map((x) => square('talent', x, x.id)))}
+    ${block(t('builder.masteryTitle'), mastery.map((s) => square('mastery', s, s.idx)))}
+    ${block(t('bc.foods'), foods.map((f) => square('food', f, f.id)))}
   </div>`;
+}
+
+// conteúdo da caixa de dica para os quadrados da build (data-tip="tipo:id")
+export function buildTipResolver(cat) {
+  const TALENT_COLORS = { positive: '#90d1ee', negative: '#e63946', title: '#ecb43c', preference: '#b07cff', tribe: '#39d98a' };
+  return (kind, id) => {
+    if (kind === 'talent') {
+      const x = cat.talents.get(String(id));
+      if (!x) return null;
+      return { icon: x.icon, name: pick(x, 'name'), sub: pick(x, 'type'), desc: pick(x.levels?.[x.levels.length - 1], 'desc') || pick(x, 'desc'), color: TALENT_COLORS[x.type] };
+    }
+    const src = { mask: cat.masks, weapon: cat.weapons, piece: cat.pieces, food: cat.foods, mastery: cat.mastery }[kind];
+    const x = src?.get(String(id));
+    if (!x) return null;
+    const sub = { mask: t('bc.tipMask'), weapon: t('bc.tipWeapon'), piece: t('bc.tipArmor'), food: t('bc.foods'), mastery: t('builder.masteryTitle') }[kind];
+    return { icon: x.icon, name: pick(x, 'name'), sub, desc: pick(x, 'desc'), color: '#ecd760' };
+  };
 }
 
 export async function initBuilderCommunity(root, params) {
@@ -303,9 +337,10 @@ export async function initBuilderCommunity(root, params) {
     renderViewer();
     viewer.querySelector('.tier-viewer-close')?.focus();
   }
-  const closeViewer = () => { openDoc = null; renderViewer(); };
+  const closeViewer = () => { openDoc = null; hideInfoTip(); renderViewer(); };
 
   bindReviews(viewer, { coll: 'builds', getDoc: () => openDoc, onChange: () => { renderViewer(); renderGrid(); } });
+  bindInfoTip(viewer, buildTipResolver(cat));
   bindFavButtons(viewer);
 
   // ---------------------------------------------------------------- publicar / atualizar / apagar

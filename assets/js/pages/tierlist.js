@@ -1,30 +1,27 @@
-import { t, pick } from '../i18n.js';
-import { loadData, loadIndex, esc, escLines, normalize, L } from '../data.js';
+import { t } from '../i18n.js';
+import { loadData, loadIndex, esc, normalize } from '../data.js';
 import { loadFirebase, getUser, onUser, requireUser, publicName } from '../cloud.js';
-import { summarize, starsDisplay } from '../ratings.js';
-import { reviewsHtml, bindReviews, cardStats, score, dateLine } from '../social.js';
-import { favButton, bindFavButtons } from '../favorites.js';
+import { summarize } from '../ratings.js';
+import { bindReviews, score } from '../social.js';
+import { bindFavButtons } from '../favorites.js';
+import { bindInfoTip, hideInfoTip } from '../info-tip.js';
+// card, janela de detalhe e catálogos: os mesmos da página Comunidade (tier-shared.js)
+import {
+  RANKS, RANK_NAMES, CATEGORY_LABEL, loadTierCatalog, tierTile, rankHead, tierCardHtml, tierViewerHtml, tierLink
+} from '../tier-shared.js';
 
-const RANKS = [
-  { name: 'A', color: '#e5c85c' },
-  { name: 'B', color: '#7ebf79' },
-  { name: 'C', color: '#78a9d1' },
-  { name: 'D', color: '#b28acb' },
-  { name: 'E', color: '#d98972' }
-];
-const RANK_NAMES = RANKS.map((r) => r.name);
 const KEYS = {
   lists: 'soulmask-tier-lists',
   armadura: 'soulmask-tier-armor-v2',
   arma: 'soulmask-tier-weapon-v2',
-  mascaras: 'soulmask-tier-mask-v2'
+  mascaras: 'soulmask-tier-mask-v2',
+  talentos: 'soulmask-tier-talent-v1' // antes: nomes em soulmask-tier-lists.talentos (convertidos para ids ao abrir)
 };
 const OLD_KEYS = {
   armadura: 'soulmask-tier-armor-placements',
   arma: 'soulmask-tier-weapon-placements',
   mascaras: 'soulmask-tier-mask-placements'
 };
-const CATEGORY_LABEL = { armadura: 'tier.armor', arma: 'tier.weapon', mascaras: 'tier.masks', talentos: 'tier.talents' };
 // nomes antigos das armas (PT) -> tipo de arma do jogo
 const OLD_WEAPON_NAMES = {
   'Lâmina de Duas Mãos': 'shuangdao', Martelo: 'chui', 'Lâmina de Uma Mão': 'dao', 'Espada Grande': 'jian',
@@ -46,7 +43,8 @@ export async function initTierListPage(root, params) {
   const pools = {
     armadura: root.querySelector('#tier-list-armor-pool'),
     arma: root.querySelector('#tier-list-weapon-pool'),
-    mascaras: root.querySelector('#tier-list-mask-pool')
+    mascaras: root.querySelector('#tier-list-mask-pool'),
+    talentos: root.querySelector('#tier-list-talent-pool')
   };
   const catButtons = [...root.querySelectorAll('.tier-category')];
   const tabButtons = [...root.querySelectorAll('.tier-tab')];
@@ -67,29 +65,18 @@ export async function initTierListPage(root, params) {
   let selected = null;
   const lists = readJSON(KEYS.lists, {});
 
-  let sets = []; let weapons = []; let masks = []; let meta = {}; let legacy = {}; let pieces;
+  let legacy = {}; let pieces; let tc;
   try {
-    [sets, weapons, masks, meta, legacy, pieces] = await Promise.all([
-      loadData('armor-sets'), loadData('weapons'), loadData('masks'), loadData('meta'),
-      loadData('legacy-ids').catch(() => ({})), loadIndex('armor-pieces')
+    [tc, legacy, pieces] = await Promise.all([
+      loadTierCatalog(), loadData('legacy-ids').catch(() => ({})), loadIndex('armor-pieces')
     ]);
   } catch (e) {
     board.innerHTML = `<p>${esc(t('common.errorLoading', { msg: e.message }))}</p>`;
     return;
   }
-
-  // catálogos: id, nome, ícone (um ícone por tipo de arma: a versão aprimorada do jogo)
-  const best = {};
-  weapons.filter((w) => w.enhanced).forEach((w) => {
-    if (w.wtype && w.icon && !best[w.wtype]) best[w.wtype] = { icon: w.icon };
-  });
-  const catalogs = {
-    // armaduras de chefe: só as avançadas (2xxx) + as de ruínas/Dungeon (3xxx)
-    armadura: sets.filter((s) => Number(s.id) >= 2000).map((s) => ({ id: String(s.id), name: pick(s, 'name'), icon: s.icon })),
-    arma: Object.keys(best).map((k) => ({ id: k, name: L(meta.weaponTypes?.[k]) || k, icon: best[k].icon })),
-    mascaras: masks.map((m) => ({ id: m.id, name: pick(m, 'name'), icon: m.icon }))
-  };
-  const catalogIdx = Object.fromEntries(Object.entries(catalogs).map(([k, v]) => [k, new Map(v.map((x) => [x.id, x]))]));
+  // catálogos (id, nome, ícone), conversão de nomes antigos e caixa de dica: tier-shared.js
+  const { catalogs, catalogIdx, idsOf, tipInfo } = tc;
+  bindInfoTip(root, tipInfo);
 
   // posições salvas (com migração do formato antigo)
   const placements = {};
@@ -105,27 +92,23 @@ export async function initTierListPage(root, params) {
         if (cat === 'mascaras') nid = legacy.mask?.[oldId];
         if (nid) p[String(nid)] = rank;
       });
+      // talentos: a lista de texto antiga (nomes) vira ids
+      if (cat === 'talentos') {
+        RANK_NAMES.forEach((r) => idsOf('talentos', lists.talentos?.[r]).forEach((id) => { if (!p[id]) p[id] = r; }));
+      }
       if (Object.keys(p).length) writeJSON(KEYS[cat], p);
     }
     placements[cat] = p;
   });
 
   // ---------------------------------------------------------------- minha tier list
-  function tile(entry, { draggable = true } = {}) {
-    return `<button type="button" class="tier-armor-item${selected === entry.id ? ' is-selected' : ''}" ${draggable ? 'draggable="true"' : 'tabindex="-1"'} data-entry="${esc(entry.id)}" title="${esc(entry.name)}" aria-label="${esc(entry.name)}">
-      ${entry.icon ? `<img src="${esc(entry.icon)}" alt="${esc(entry.name)}" loading="lazy" />` : esc(entry.name)}
-    </button>`;
-  }
-
-  function rankHead(name) {
-    return `<div class="tier-rank" aria-label="${esc(t('tier.level', { rank: name }))}">${name}</div>`;
-  }
+  const tile = (entry) => tierTile(entry, category, { draggable: true, selected: selected === entry.id });
 
   function renderPoolBoard() {
     const cat = category;
     const catList = catalogs[cat];
     const place = placements[cat];
-    const poolLabel = { armadura: 'tier.armorPool', arma: 'tier.weaponPool', mascaras: 'tier.maskPool' }[cat];
+    const poolLabel = { armadura: 'tier.armorPool', arma: 'tier.weaponPool', mascaras: 'tier.maskPool', talentos: 'tier.talentPool' }[cat];
     pools[cat].innerHTML = `<h2>${esc(t(poolLabel))}</h2><div class="tier-armor-grid" data-pool="1">${catList.filter((e) => !place[e.id]).map((e) => tile(e)).join('')}</div>`;
     board.innerHTML = RANKS.map(({ name, color }) => `
       <section class="tier-row" data-rank="${name}" style="--tier-color:${color}">
@@ -195,18 +178,7 @@ export async function initTierListPage(root, params) {
     }
   }
 
-  function preview(doc) {
-    const idx = catalogIdx[doc.category];
-    return `<div class="tier-mini">${RANKS.map(({ name, color }) => {
-      const entries = doc.ranks?.[name] || [];
-      if (!entries.length) return '';
-      const content = idx
-        ? entries.slice(0, 8).map((id) => idx.get(id)).filter(Boolean).map((e) => `<img src="${esc(e.icon)}" alt="${esc(e.name)}" title="${esc(e.name)}" loading="lazy" />`).join('')
-        : `<span class="tier-mini-text">${esc(entries.slice(0, 4).join(', '))}</span>`;
-      return `<div class="tier-mini-row" style="--tier-color:${color}"><span>${name}</span><div>${content}</div></div>`;
-    }).join('')}</div>`;
-  }
-
+  // card e janela de detalhe: os mesmos da página Comunidade (tier-shared.js)
   function renderCommunity() {
     if (!communityLoaded) return;
     const q = normalize(cSearch.value);
@@ -220,57 +192,38 @@ export async function initTierListPage(root, params) {
       if (sort === 'votes') return b.r.count - a.r.count || b.r.avg - a.r.avg;
       return score(b.d) - score(a.d);
     });
-    grid.innerHTML = list.length ? list.map(({ d, r }) => `
-      <button type="button" class="tier-card" data-doc="${esc(d.id)}">
-        <span class="tier-card-head">
-          <strong class="tier-card-title">${esc(d.title)}</strong>
-          <span class="social-card-stats">${cardStats(d)}</span>
-        </span>
-        <span class="tier-card-meta">${d.photo ? `<img src="${esc(d.photo)}" alt="" referrerpolicy="no-referrer" />` : ''}${esc(d.author)} · ${esc(t('tier.reviewsN', { n: r.count }))}</span>
-        ${dateLine(d)}
-        ${preview(d)}
-        ${d.note ? `<span class="tier-card-note">${esc(d.note)}</span>` : ''}
-      </button>`).join('') : `<p class="tier-muted">${esc(t('tier.communityEmpty'))}</p>`;
-  }
-
-  function fullBoard(doc) {
-    const idx = catalogIdx[doc.category];
-    return RANKS.map(({ name, color }) => {
-      const entries = doc.ranks?.[name] || [];
-      const content = idx
-        ? entries.map((id) => idx.get(id)).filter(Boolean).map((e) => tile(e, { draggable: false })).join('')
-        : entries.map((s) => `<div class="tier-entry"><span class="tier-entry-name">${esc(s)}</span></div>`).join('');
-      return `<section class="tier-row" style="--tier-color:${color}">${rankHead(name)}<div class="tier-content">${content}</div></section>`;
-    }).join('');
+    grid.innerHTML = list.length ? list.map(({ d }) => tierCardHtml(tc, d)).join('') : `<p class="tier-muted">${esc(t('tier.communityEmpty'))}</p>`;
   }
 
   function renderViewer() {
     const doc = openDoc;
     if (!doc) { viewer.hidden = true; return; }
     const u = getUser();
-    const r = summarize(doc.ratings);
-    const own = u && u.uid === doc.uid;
-    viewerBody.innerHTML = `
-      <header class="tier-viewer-head">
-        <span class="tier-list-eyebrow">${esc(t(CATEGORY_LABEL[doc.category] || 'tier.title'))}</span>
-        <h2 id="tier-viewer-title">${esc(doc.title)}</h2>
-        <p class="tier-card-meta">${doc.photo ? `<img src="${esc(doc.photo)}" alt="" referrerpolicy="no-referrer" />` : ''}${esc(doc.author)}</p>
-        ${dateLine(doc, { tag: 'p' })}
-        ${starsDisplay(r.avg, r.count)}
-      </header>
-      ${doc.note ? `<div class="tier-note"><strong>${esc(t('tier.authorNote'))}</strong><p>${escLines(doc.note)}</p></div>` : ''}
-      <div class="tier-list-board tier-viewer-board">${fullBoard(doc)}</div>
-      <div class="tier-viewer-actions">
-        <button type="button" class="tier-btn" data-act="copy">${esc(t('tier.copyToMine'))}</button>
-        <button type="button" class="tier-btn" data-act="link">${esc(t('social.copyLink'))}</button>
-        ${favButton(`post:tierlists/${doc.id}`)}
-        ${own ? `<button type="button" class="tier-btn danger" data-act="delete">${esc(t('tier.delete'))}</button>` : ''}
-      </div>
-      ${reviewsHtml(doc, { title: t('tier.rateTitle'), ownText: t('tier.ownList'), placeholder: t('tier.commentPlaceholder') })}`;
+    viewerBody.innerHTML = tierViewerHtml(tc, doc, { own: Boolean(u && u.uid === doc.uid) });
     viewer.hidden = false;
   }
   bindReviews(viewer, { coll: 'tierlists', getDoc: () => openDoc, onChange: () => { renderViewer(); renderCommunity(); } });
   bindFavButtons(viewer);
+
+  // copia uma lista publicada para a "Minha tier list" da categoria dela (converte nomes antigos de talentos)
+  function loadIntoMine(doc) {
+    const cat = doc.category;
+    if (catalogs[cat]) {
+      placements[cat] = {};
+      RANK_NAMES.forEach((r) => idsOf(cat, doc.ranks?.[r]).forEach((id) => { if (!placements[cat][id]) placements[cat][id] = r; }));
+      writeJSON(KEYS[cat], placements[cat]);
+    } else {
+      lists[cat] = {};
+      RANK_NAMES.forEach((r) => { lists[cat][r] = [...(doc.ranks?.[r] || [])]; });
+      writeJSON(KEYS.lists, lists);
+    }
+  }
+  function selectCategory(cat) {
+    const btn = catButtons.find((b) => b.dataset.category === cat);
+    if (!btn) return;
+    category = cat;
+    catButtons.forEach((x) => { x.classList.toggle('is-active', x === btn); x.setAttribute('aria-pressed', String(x === btn)); });
+  }
 
   function openViewer(id) {
     openDoc = communityDocs.find((d) => d.id === id) || null;
@@ -351,26 +304,18 @@ export async function initTierListPage(root, params) {
   pubForm.addEventListener('submit', (e) => { e.preventDefault(); publish(); });
 
   viewer.addEventListener('click', async (e) => {
-    if (e.target === viewer || e.target.closest('[data-close]')) { openDoc = null; renderViewer(); return; }
+    if (e.target === viewer || e.target.closest('[data-close]')) { openDoc = null; hideInfoTip(); renderViewer(); return; }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'link' && openDoc) {
-      const url = `${location.origin}${location.pathname}#tier-list?lista=${encodeURIComponent(openDoc.id)}`;
+      const url = tierLink(openDoc);
       try { await navigator.clipboard.writeText(url); } catch (err) { window.prompt('URL', url); }
       e.target.closest('[data-act]').textContent = t('map.copied');
       return;
     }
     if (act === 'copy' && openDoc) {
-      const cat = openDoc.category;
-      if (catalogs[cat]) {
-        placements[cat] = {};
-        RANK_NAMES.forEach((r) => (openDoc.ranks?.[r] || []).forEach((id) => { if (catalogIdx[cat].has(id)) placements[cat][id] = r; }));
-        writeJSON(KEYS[cat], placements[cat]);
-      } else {
-        lists[cat] = {};
-        RANK_NAMES.forEach((r) => { lists[cat][r] = [...(openDoc.ranks?.[r] || [])]; });
-        writeJSON(KEYS.lists, lists);
-      }
+      loadIntoMine(openDoc);
       openDoc = null;
+      hideInfoTip();
       renderViewer();
       view = 'mine';
       render();
@@ -449,6 +394,29 @@ export async function initTierListPage(root, params) {
     fillPublishForm();
     if (openDoc) renderViewer();
   });
+
+  // "Abrir na Tier List": #tier-list?editar=ID abre a lista na aba "Minha tier list", na categoria dela
+  // (pergunta antes de substituir uma lista sua que já tenha itens nessa categoria)
+  const toEdit = params?.get?.('editar');
+  if (toEdit) {
+    let doc = null;
+    try {
+      const fb = await loadFirebase();
+      const snap = await fb.store.getDoc(fb.store.doc(fb.db, 'tierlists', toEdit));
+      if (snap.exists()) doc = { id: snap.id, ...snap.data() };
+    } catch (e) { /* lista apagada ou sem acesso */ }
+    if (doc && catButtons.some((b) => b.dataset.category === doc.category)) {
+      selectCategory(doc.category);
+      const mineNow = catalogs[doc.category] ? Object.keys(placements[doc.category] || {}).length : 0;
+      const label = t(CATEGORY_LABEL[doc.category] || 'tier.title');
+      if (!mineNow || window.confirm(t('tier.openReplace', { cat: label }))) loadIntoMine(doc);
+    }
+    view = 'mine';
+    render();
+    fillPublishForm();
+    history.replaceState(null, '', '#tier-list'); // recarregar a página não substitui de novo
+    return;
+  }
 
   // link direto para uma lista da comunidade: #tier-list?lista=ID (usado também pela página Comunidade)
   const linked = params?.get?.('lista');

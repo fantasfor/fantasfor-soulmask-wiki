@@ -4,11 +4,13 @@
 // Cada publicação continua morando na sua coleção e na sua página; aqui só lemos e avaliamos.
 import { t, locale } from '../i18n.js';
 import { esc, escLines, normalize } from '../data.js';
-import { loadFirebase, onUser } from '../cloud.js';
+import { loadFirebase, onUser, getUser } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
 import { reviewsHtml, bindReviews, cardStats, commentCount, score, docTime, dateLine } from '../social.js';
 import { favButton, bindFavButtons, getFavs, favPages, pageIcon, pageLabel } from '../favorites.js';
-import { buildPreview, loadBuildCatalog } from './builder-community.js';
+import { buildPreview, loadBuildCatalog, buildTipResolver } from './builder-community.js';
+import { bindInfoTip, hideInfoTip } from '../info-tip.js';
+import { loadTierCatalog, tierCardHtml, tierViewerHtml, tierLink } from '../tier-shared.js';
 
 const TIER_CAT = { armadura: 'tier.armor', arma: 'tier.weapon', mascaras: 'tier.masks', talentos: 'tier.talents' };
 const ACTIVE_DAYS = 60; // mesmo prazo da página de servidores
@@ -30,12 +32,14 @@ function normalizeDoc(type, d) {
   if (type === 'tier') {
     return {
       ...base, title: d.title, author: d.author, photo: d.photo, text: d.note || '', time: docTime(d),
-      link: `#tier-list?lista=${encodeURIComponent(d.id)}`, openLabel: 'cm.openTier'
+      // abre na aba "Minha tier list", com a lista carregada e a categoria certa
+      link: `#tier-list?editar=${encodeURIComponent(d.id)}`, openLabel: 'cm.openTier'
     };
   }
   return {
     ...base, title: d.title, author: d.author, photo: d.photo, text: d.note || '', time: docTime(d),
-    link: `#builder-maker?aba=comunidade&build=${encodeURIComponent(d.id)}`, openLabel: 'cm.openBuild'
+    // abre no editor do Builder com a build carregada (mesmo código do "Copiar link")
+    link: d.code ? `#builder-maker?b=${encodeURIComponent(d.code)}` : `#builder-maker?aba=comunidade&build=${encodeURIComponent(d.id)}`, openLabel: 'cm.openBuild'
   };
 }
 
@@ -51,6 +55,7 @@ export async function initCommunityPage(root, params) {
   let type = ['build', 'tier', 'server', 'favoritos'].includes(params?.get('tipo')) ? params.get('tipo') : '';
   let open = null;
   let cat = null;
+  let tc = null;
 
   // ---------------------------------------------------------------- carregar
   async function load() {
@@ -72,6 +77,8 @@ export async function initCommunityPage(root, params) {
         ...servers.filter((d) => docTime(d) > activeSince).map((d) => normalizeDoc('server', d))
       ];
       if (builds.length) cat = await loadBuildCatalog().catch(() => null);
+      // tier lists: mesmo card e mesma janela da página Tier List (tier-shared.js)
+      if (tiers.length) tc = await loadTierCatalog().catch(() => null);
       render();
       const linked = params?.get('abrir');
       if (linked) openItem(linked);
@@ -98,6 +105,7 @@ export async function initCommunityPage(root, params) {
 
   function card(it) {
     const d = it.doc;
+    if (it.type === 'tier' && tc) return tierCardHtml(tc, d, { attrs: `data-open="${esc(it.favId)}"` });
     const img = it.type === 'server' ? (d.icon ? `<img class="cm-card-icon" src="${esc(d.icon)}" alt="" loading="lazy" />` : '')
       : (it.photo ? `<img src="${esc(it.photo)}" alt="" referrerpolicy="no-referrer" />` : '');
     return `<article class="tier-card cm-card cm-card-${it.type}" data-open="${esc(it.favId)}" tabindex="0" aria-label="${esc(it.title)}">
@@ -152,6 +160,12 @@ export async function initCommunityPage(root, params) {
     if (!open) { viewer.hidden = true; body.innerHTML = ''; return; }
     const it = open;
     const d = it.doc;
+    if (it.type === 'tier' && tc) {
+      const u = getUser();
+      body.innerHTML = tierViewerHtml(tc, d, { own: Boolean(u && u.uid === d.uid), titleId: 'cm-viewer-title' });
+      viewer.hidden = false;
+      return;
+    }
     const r = summarize(d.ratings);
     const tierBoard = it.type === 'tier' ? `<div class="cm-tier-text">${['A', 'B', 'C', 'D', 'E'].map((rk) => {
       const n = (d.ranks?.[rk] || []).length;
@@ -181,7 +195,12 @@ export async function initCommunityPage(root, params) {
     renderViewer();
     viewer.querySelector('.tier-viewer-close')?.focus();
   }
-  const closeViewer = () => { open = null; renderViewer(); };
+  const closeViewer = () => { open = null; hideInfoTip(); renderViewer(); };
+  // caixa de dica nos ícones da build aberta (nome e descrição)
+  bindInfoTip(viewer, (kind, id) => {
+    if (tc && tc.catalogIdx[kind]) return tc.tipInfo(kind, id); // ícones da tier list (armadura, arma, mascaras, talentos)
+    return cat ? buildTipResolver(cat)(kind, id) : null;
+  });
 
   bindReviews(viewer, {
     coll: (d) => open?.coll || TYPES.build.coll,
@@ -196,6 +215,28 @@ export async function initCommunityPage(root, params) {
   viewer.addEventListener('click', async (e) => {
     if (e.target === viewer || e.target.closest('[data-close]')) { closeViewer(); return; }
     if (e.target.closest('[data-follow]')) { open = null; return; }
+    // tier list: os mesmos botões da página Tier List
+    if (open?.type === 'tier') {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      const d = open.doc;
+      if (act === 'copy') { hideInfoTip(); location.hash = `#tier-list?editar=${encodeURIComponent(d.id)}`; return; }
+      if (act === 'link') {
+        const url = tierLink(d);
+        try { await navigator.clipboard.writeText(url); } catch (err) { window.prompt('URL', url); }
+        e.target.closest('[data-act]').textContent = t('map.copied');
+        return;
+      }
+      if (act === 'delete' && window.confirm(t('tier.confirmDelete'))) {
+        try {
+          const fb = await loadFirebase();
+          await fb.store.deleteDoc(fb.store.doc(fb.db, 'tierlists', d.id));
+          items = items.filter((x) => x !== open);
+          closeViewer();
+          render();
+        } catch (err) { alert(t('tier.saveError')); }
+      }
+      return;
+    }
     const btn = e.target.closest('[data-act="link"]');
     if (btn && open) {
       const url = `${location.origin}${location.pathname}#comunidade?abrir=${encodeURIComponent(open.favId)}`;

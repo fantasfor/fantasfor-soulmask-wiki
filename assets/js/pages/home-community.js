@@ -110,7 +110,8 @@ function buildCard({ d, cls, clsId, weapon }) {
   const rating = r.count
     ? `${starsDisplay(r.avg, r.count, { compact: true })}<span class="home-build-votes">(${r.count})</span>`
     : `<span class="home-build-norate">${esc(t('home.builds.noRatings'))}</span>`;
-  return `<a class="home-srv-card home-build-card" href="#builder-maker?aba=comunidade&build=${encodeURIComponent(d.id)}">
+  // abre direto no editor do Builder com a build carregada
+  return `<a class="home-srv-card home-build-card" href="${d.code ? `#builder-maker?b=${encodeURIComponent(d.code)}` : `#builder-maker?aba=comunidade&build=${encodeURIComponent(d.id)}`}">
     ${weapon?.icon ? `<img class="home-srv-icon" src="${esc(weapon.icon)}" alt="" loading="lazy" />` : '<span class="home-srv-icon"></span>'}
     <span class="home-srv-body">
       <strong class="home-srv-name">${esc(d.title)}</strong>
