@@ -1,5 +1,41 @@
 [
   {
+    "version": "1.0.5",
+    "date": "2026-11-28",
+    "pt": {
+      "added": [
+        "Nova página Base de cálculos: como o jogo soma bônus fixos e de %, qualidade, herança de atributos na fabricação, bônus de conjunto, talentos, alimentos que se substituem, maestria e máscara, com fórmulas, exemplos e o que é confirmado, inferido ou não está nos arquivos",
+        "Builder Maker: ao passar o mouse num talento (escolhido ou na lista do seletor) aparece na hora uma caixa no estilo do site com ícone, nome em dourado, tipo e descrição do nível máximo, sem sair da tela; no celular aparece ao tocar. A Observação da build aparece também embaixo das habilidades de maestria, editável e sincronizada com o campo de descrição, e as duas caixas começam com 8 linhas e crescem com o texto, sem barra de rolagem",
+        "Comunidade: 3 builds de PvE feitas pela IA com a Base de cálculos (Garra do Grifo para dano, Muralha de Mamute para tanque e Lança do Lobo Incansável como meta), cada uma com talentos, maestria, alimentos e explicação de como jogar, e 4 tier lists da IA (Armas, Armaduras, Máscaras e Talentos); todas com \"(IA)\" no nome"
+      ],
+      "changed": [
+        "Página inicial: duas caixas novas acima dos Servidores em destaque: \"Builds da comunidade\" (ícone da arma, nome, autor e selos de classe, arma e data; o clique abre a build) e \"Apoiadores\" (agradecimento fixo no topo e, de quem aceitou aparecer, só o nome e a mensagem), com o mesmo card compacto dos Servidores em destaque; cada caixa mostra 1 por vez e troca sozinha a cada 6 segundos em ordem aleatória, rolando para cima como um letreiro, e pausa com o mouse em cima (sem animação para quem pediu menos movimento no sistema); lado a lado, cada uma com metade da largura dos servidores e a mesma altura, e no celular uma embaixo da outra",
+        "Builder Maker: novo botão \"Publicar\" ao lado de \"Salvar build\" (salva e publica ali mesmo, sem trocar de aba, com o aviso \"Build publicada\" ou \"Publicação atualizada\"); na aba Comunidade também dá para escolher numa lista qual build salva publicar; se editar a build, salvar e publicar de novo, a mesma publicação é atualizada (as avaliações continuam) em vez de criar outra, e essa ligação acompanha a sua conta",
+        "Comunidade: toda publicação (builds, tier lists e servidores) mostra a data em que foi publicada e, se o autor mudou depois, \"atualizado em\", no card e na janela"
+      ],
+      "fixed": [
+        "Builder Maker: cálculos revistos com a Base de cálculos: a qualidade agora multiplica só os atributos de pacote (os fixos não mudam); as armaduras de chefe Avançadas somam os atributos herdados da peça Aprimorada e do Aço (melhor caso); os talentos somam os bônus permanentes (ATQ, DEF, PV, Redução de Dano, Crít., Velocidade de Ataque) e listam os condicionais; alimentos do mesmo grupo (ex.: Charuto e Incenso) não somam mais: escolher um tira o outro",
+        "Builder Maker, aba Comunidade: depois de publicar, a lista mudava sozinha para \"Minhas publicações\" e parecia que as builds dos outros jogadores tinham sumido; agora a lista continua mostrando todas (nenhuma build foi apagada)"
+      ]
+    },
+    "en": {
+      "added": [
+        "New Calculation basics page: how the game adds flat and % bonuses, quality, attribute inheritance when crafting, set bonuses, talents, foods that replace each other, mastery and mask, with formulas, examples and what is confirmed, inferred or not in the files",
+        "Build Maker: hovering a talent (chosen or in the picker list) instantly shows a site-styled box with icon, gold name, type and max-level description, kept on screen; on mobile it shows on tap. The build notes also show below the mastery skills, editable and synced with the description field, and both boxes start at 8 lines and grow with the text, with no scroll bar",
+        "Community: 3 PvE builds made by the AI using the Calculation basics (Griffin Claw for damage, Mammoth Wall for tank and Tireless Wolf Spear as the meta pick), each with talents, mastery, food and how to play, plus 4 AI tier lists (Weapons, Armor, Masks and Talents); all marked \"(IA)\""
+      ],
+      "changed": [
+        "Home page: two new boxes above Featured servers: \"Community builds\" (weapon icon, name, author and class, weapon and date badges; clicking opens the build) and \"Supporters\" (a fixed thank-you note at the top and, for those who chose to appear, only their name and message), with the same compact card as Featured servers; each box shows one at a time and switches on its own every 6 seconds in random order, scrolling up like a ticker, and pauses on mouse hover (no animation for people who asked their system for less motion); side by side, each half the width of the servers block and the same height, stacked on mobile",
+        "Build Maker: new \"Publish\" button next to \"Save build\" (saves and publishes right there, without switching tabs, showing \"Build published\" or \"Post updated\"); in the Community tab you can also pick which saved build to publish from a list; editing a build, saving and publishing again updates the same post (ratings are kept) instead of creating a new one, and this link follows your account",
+        "Community: every post (builds, tier lists and servers) shows the publish date and, when the author changed it later, \"updated on\", on the card and in the window"
+      ],
+      "fixed": [
+        "Build Maker: calculations reviewed against the Calculation basics: quality now multiplies only pack attributes (fixed ones stay the same); Advanced boss armor adds the attributes inherited from the Enhanced piece and the Steel piece (best case); talents add their permanent bonuses (ATK, DEF, HP, DMG Reduction, Crit, Attack Speed) and list the conditional ones; foods of the same group (e.g. Cigar and Incense) no longer stack: picking one removes the other",
+        "Build Maker, Community tab: after publishing, the list switched to \"My posts\" on its own and it looked like other players' builds were gone; now the list keeps showing all of them (no build was deleted)"
+      ]
+    }
+  },
+  {
     "version": "1.0.4",
     "date": "2026-11-25",
     "pt": {

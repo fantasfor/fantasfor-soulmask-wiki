@@ -5,6 +5,33 @@
 }
 
 .home-intro{padding:28px}
+
+/* topo da home: texto + caixas (builds, apoiadores e servidores) na coluna da esquerda e o "Apoie o site"
+   ocupando as duas linhas à direita; a 2ª linha (1fr) absorve a altura do "Apoie", então as caixas começam
+   logo abaixo do texto, sem espaço vazio. No celular: texto, "Apoie" e depois as caixas. */
+.home-page .home-top {
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto 1fr;
+	grid-template-areas: "text side" "boxes side";
+	row-gap: 0;
+}
+
+.home-page .home-top-text { grid-area: text; }
+.home-page .home-top-image { grid-area: side; align-self: start; }
+.home-page .home-top-boxes { grid-area: boxes; min-width: 0; }
+
+@media (max-width: 720px) {
+	.home-page .home-top {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto;
+		grid-template-areas: "text" "side" "boxes";
+		row-gap: 18px;
+	}
+
+	.home-page .home-top-boxes > :first-child {
+		margin-top: 0;
+	}
+}
 .home .page-content p{max-width:860px}
 
 @media (max-width: 720px) {
@@ -175,6 +202,116 @@
 @media (max-width: 760px) {
 	.home-servers-list {
 		grid-template-columns: 1fr;
+	}
+}
+
+/* Builds da comunidade + Apoiadores (home-community.js): duas caixas lado a lado, cada uma com metade da largura
+   do bloco de servidores (mesma largura máxima e mesmo espaço entre colunas); no celular ficam empilhadas */
+.home-community {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	max-width: 900px;
+	margin: 18px 0 0;
+}
+
+.home-community[hidden] {
+	display: none;
+}
+
+.home-box {
+	min-width: 0;
+	margin: 0;
+}
+
+/* selos coloridos no padrão dos servidores (Oficial azul, PvE verde...): classe na cor da classe, arma dourada */
+.home-chip-cls-warrior {
+	border-color: #e63946 !important;
+	color: #ff8a93 !important;
+}
+
+.home-chip-cls-hunter {
+	border-color: #39d98a !important;
+	color: #39d98a !important;
+}
+
+.home-chip-cls-guard {
+	border-color: #90d1ee !important;
+	color: #90d1ee !important;
+}
+
+.home-chip-weapon {
+	border-color: #ecb43c !important;
+	color: #ecb43c !important;
+}
+
+/* avaliação da build (mesmas estrelas da Comunidade) */
+.home-build-rating {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.home-build-votes,
+.home-build-norate {
+	color: var(--muted);
+	font-size: 0.74rem;
+}
+
+/* letreiro: mostra 1 card (mesma altura do card de servidor) e rola para cima na troca */
+/* --rot-h: altura do card mais alto das duas caixas, medida pelo home-community.js (as duas ficam iguais) */
+.home-rot {
+	position: relative;
+	height: var(--rot-h, 92px);
+	overflow: hidden;
+}
+
+.home-rot-track {
+	will-change: transform;
+}
+
+.home-rot-track > .home-srv-card {
+	box-sizing: border-box;
+	height: var(--rot-h, 92px);
+}
+
+/* medição fora da tela (mesmos cards, sem altura fixa) */
+.home-rot-probe {
+	position: absolute;
+	top: 0;
+	left: -9999px;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.home-sup-icon {
+	padding: 8px;
+	object-fit: contain;
+	opacity: 0.85;
+}
+
+.home-sup-msg {
+	display: -webkit-box;
+	overflow: hidden;
+	color: #d9d2c5;
+	font-size: 0.78rem;
+	font-style: italic;
+	line-height: 1.35;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.home-rot-track {
+		transition: none !important;
+	}
+}
+
+@media (max-width: 760px) {
+	.home-community {
+		grid-template-columns: 1fr;
+		gap: 18px;
 	}
 }
 

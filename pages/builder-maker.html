@@ -1544,6 +1544,97 @@
       text-overflow: ellipsis;
     }
 
+    /* nota de herança e bônus condicionais dos talentos no resumo */
+    .bt-note {
+      margin: 6px 0 0;
+      color: var(--builder-muted);
+      font-size: 0.74rem;
+      line-height: 1.4;
+    }
+
+    .bt-cond .stat-label small {
+      color: var(--builder-muted);
+      font-size: 0.72rem;
+    }
+
+    /* Observação da build, espelhada embaixo da maestria */
+    .build-notes-mirror {
+      display: grid;
+      gap: 6px;
+      padding: 0 16px 16px;
+    }
+
+    .build-notes-mirror textarea {
+      width: 100%;
+    }
+
+    /* Observação: começa com 8 linhas e cresce com o texto (altura no builder.js), sem rolagem interna */
+    .builder-maker-page textarea.build-notes-field {
+      min-height: calc(8 * 1.45em + 20px);
+      line-height: 1.45;
+      overflow: hidden;
+      resize: none;
+    }
+
+    /* dica dos talentos (fica no body, por cima do seletor) */
+    .talent-tip {
+      position: fixed;
+      z-index: 10000;
+      max-width: min(340px, calc(100vw - 16px));
+      padding: 10px 12px;
+      border: 1px solid #686e73;
+      border-top: 3px solid var(--tip-color, #ecd760);
+      background: #111212;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      color: #d9d2c5;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      pointer-events: none;
+    }
+
+    .talent-tip[hidden] {
+      display: none;
+    }
+
+    .talent-tip-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .talent-tip-head img {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      object-fit: contain;
+    }
+
+    .talent-tip-head strong {
+      display: block;
+      color: #ecd760;
+      font-family: "Cinzel", serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+    }
+
+    .talent-tip-head span {
+      color: var(--tip-color, #90d1ee);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .talent-tip p {
+      margin: 0;
+    }
+
+    .talent-tip-excl {
+      margin-top: 6px !important;
+      color: #ecb43c;
+      font-size: 0.76rem;
+    }
+
     .bt-mastery {
       display: grid;
       grid-column: 1 / -1;
@@ -1834,6 +1925,12 @@
           <h2 class="panel-section-title" data-i18n="builder.masteryTitle">Maestria de armas</h2>
         </div>
         <div class="mastery-selector" id="masterySelector"></div>
+
+        <!-- Observação da build: o mesmo texto do campo de descrição, editável aqui também -->
+        <div class="build-notes-mirror">
+          <label class="panel-section-title" for="buildDescriptionMirror" data-i18n="builder.notesTitle">Observação da build</label>
+          <textarea id="buildDescriptionMirror" class="builder-field build-notes-field" rows="8"placeholder="Descrição (opcional)" data-i18n-placeholder="builder.description"></textarea>
+        </div>
       </section>
 
       <section class="builder-panel">
@@ -1846,7 +1943,7 @@
               <button type="button" class="build-action-btn saved-build-del" id="savedBuildDelete" data-i18n="builder.delete">Excluir</button>
             </div>
           </div>
-          <textarea id="buildDescription" class="builder-field" rows="3" placeholder="Descrição (opcional)" data-i18n-placeholder="builder.description"></textarea>
+          <textarea id="buildDescription" class="builder-field build-notes-field" rows="8"placeholder="Descrição (opcional)" data-i18n-placeholder="builder.description"></textarea>
           <select id="buildTribe" class="builder-field">
             <option value="" data-i18n="builder.class">Classe</option>
             <option value="warrior" data-i18n="builder.class.warrior">Guerreiro</option>
@@ -1855,8 +1952,10 @@
           </select>
           <label class="export-level-label" for="gearQuality"><span id="gearQualityIcon" class="gear-quality-icon" aria-hidden="true"></span><span data-i18n="builder.gearQuality">Qualidade do equipamento</span></label>
           <select id="gearQuality" class="builder-field export-level-select"></select>
-          <div class="build-actions-row">
+          <div class="build-actions-row build-actions-row-3">
             <button type="button" class="build-action-btn primary" id="actionSaveBuild" data-i18n="builder.save">Salvar build</button>
+            <!-- salva e abre a aba Comunidade com esta build escolhida para publicar (builder-community.js) -->
+            <button type="button" class="build-action-btn primary" id="actionPublishBuild" data-i18n="bc.publishBtn" data-i18n-title="bc.publishBtnTitle" title="Salvar e publicar esta build na Comunidade">Publicar</button>
             <button type="button" class="build-action-btn" id="actionClearBuild" data-i18n="builder.new">Nova build</button>
           </div>
           <div class="build-actions-row build-actions-row-3">

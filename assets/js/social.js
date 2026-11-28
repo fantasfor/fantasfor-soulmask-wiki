@@ -32,6 +32,16 @@ export const docTime = (d, field = 'updatedAt') => {
 
 const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString(locale()) : '');
 
+// "Publicado em 12/11/2026 · atualizado em 20/11/2026" (o "atualizado" só aparece se o autor mudou depois)
+export function dateLine(d, { tag = 'span' } = {}) {
+  const created = docTime(d, 'createdAt');
+  const updated = docTime(d, 'updatedAt');
+  if (!created && !updated) return '';
+  const pub = created || updated;
+  const upd = created && updated - created > 60 * 1000 ? updated : 0;
+  return `<${tag} class="social-date-line">${esc(t('social.publishedOn', { d: fmtDate(pub) }))}${upd ? ` · ${esc(t('social.updatedOn', { d: fmtDate(upd) }))}` : ''}</${tag}>`;
+}
+
 // bloco "Avalie" + lista de avaliações (com respostas do autor)
 export function reviewsHtml(doc, { title = t('social.rateTitle'), ownText = t('social.ownPost'), placeholder = t('tier.commentPlaceholder') } = {}) {
   const u = getUser();

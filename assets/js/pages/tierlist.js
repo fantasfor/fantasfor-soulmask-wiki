@@ -2,7 +2,7 @@ import { t, pick } from '../i18n.js';
 import { loadData, loadIndex, esc, escLines, normalize, L } from '../data.js';
 import { loadFirebase, getUser, onUser, requireUser, publicName } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
-import { reviewsHtml, bindReviews, cardStats, score } from '../social.js';
+import { reviewsHtml, bindReviews, cardStats, score, dateLine } from '../social.js';
 import { favButton, bindFavButtons } from '../favorites.js';
 
 const RANKS = [
@@ -227,6 +227,7 @@ export async function initTierListPage(root, params) {
           <span class="social-card-stats">${cardStats(d)}</span>
         </span>
         <span class="tier-card-meta">${d.photo ? `<img src="${esc(d.photo)}" alt="" referrerpolicy="no-referrer" />` : ''}${esc(d.author)} · ${esc(t('tier.reviewsN', { n: r.count }))}</span>
+        ${dateLine(d)}
         ${preview(d)}
         ${d.note ? `<span class="tier-card-note">${esc(d.note)}</span>` : ''}
       </button>`).join('') : `<p class="tier-muted">${esc(t('tier.communityEmpty'))}</p>`;
@@ -254,6 +255,7 @@ export async function initTierListPage(root, params) {
         <span class="tier-list-eyebrow">${esc(t(CATEGORY_LABEL[doc.category] || 'tier.title'))}</span>
         <h2 id="tier-viewer-title">${esc(doc.title)}</h2>
         <p class="tier-card-meta">${doc.photo ? `<img src="${esc(doc.photo)}" alt="" referrerpolicy="no-referrer" />` : ''}${esc(doc.author)}</p>
+        ${dateLine(doc, { tag: 'p' })}
         ${starsDisplay(r.avg, r.count)}
       </header>
       ${doc.note ? `<div class="tier-note"><strong>${esc(t('tier.authorNote'))}</strong><p>${escLines(doc.note)}</p></div>` : ''}

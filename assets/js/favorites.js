@@ -15,7 +15,7 @@ const ICONS = {
   armaduras: 'armaduras', armas: 'armas', atributos: 'atributos', chefes: 'chefes', conforto: 'conforto',
   criaturas: 'animas', cristais: 'cristais', itens: 'itens', mascaras: 'mascaras', maestria: 'maestria',
   proficiencia: 'proficiencia', talentos: 'talentos', apoie: 'apoie', reportar: 'reportar', comunidade: 'comunidade',
-  animais: 'animais', conquistas: 'conquistas', cacador: 'cacador', humor: 'humor'
+  animais: 'animais', conquistas: 'conquistas', cacador: 'cacador', humor: 'humor', calculos: 'atributos'
 };
 // página nova sem entrada aqui: usa o ícone da grade da página inicial (mesmo nome) ou o genérico
 export const pageIcon = (page) => {

@@ -1,0 +1,86 @@
+<section class="items-page db-page guide-page calc-page">
+  <style>
+    /* Base de cálculos */
+    .calc-toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 16px;
+    }
+
+    .calc-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .calc-head h2 {
+      margin: 0;
+    }
+
+    .calc-tag {
+      padding: 2px 8px;
+      border: 1px solid currentColor;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .calc-tag-ok { color: #39d98a; }
+    .calc-tag-inf { color: #ecb43c; }
+    .calc-tag-na { color: #e57a6a; }
+
+    .calc-section p {
+      margin: 0;
+      color: #d9d2c5;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .calc-formula {
+      display: inline-block;
+      padding: 8px 12px;
+      border: 1px solid #686e73;
+      background: #0d0d0d;
+      color: #90d1ee;
+      font-size: 0.95rem;
+      white-space: normal;
+    }
+
+    .calc-table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .calc-table {
+      max-width: 760px;
+    }
+
+    .calc-table .rarity-icon {
+      vertical-align: -3px;
+    }
+
+    .calc-table th {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .calc-table td {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 600px) {
+      .calc-table th {
+        white-space: normal;
+      }
+    }
+  </style>
+
+  <div class="items-header">
+    <h1 data-i18n="calc.title">Base de cálculos</h1>
+    <p class="items-subtitle" data-i18n="calc.subtitle">Como o jogo calcula atributos, bônus, qualidade, herança de equipamentos, talentos e alimentos, a partir dos arquivos do jogo. Cada parte diz se é confirmado, inferido ou se não está nos arquivos.</p>
+  </div>
+  <nav class="calc-toc" id="calc-toc" aria-label="Seções" data-i18n-aria="calc.toc"></nav>
+  <div id="calc-content" class="calc-content"><p data-i18n="site.loading">Carregando...</p></div>
+</section>

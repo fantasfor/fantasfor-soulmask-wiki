@@ -1,0 +1,19 @@
+**Soulmask Fantasfor Wiki - Atualização 1.0.5**
+
+**Adicionado**
+- **Base de cálculos:** página nova que explica como o jogo calcula ATQ, DEF, PV, crítico, redução de dano, qualidade, herança das armaduras fabricadas, talentos, maestria e alimentos
+- **Builder Maker:** passe o mouse num talento e veja o nome e a descrição na hora
+- **3 builds de PvE feitas pela IA:** Garra do Grifo (dano), Muralha de Mamute (tanque) e Lança do Lobo Incansável (meta), com talentos, maestria, comida e como jogar
+- **4 tier lists da IA:** Armas, Armaduras, Máscaras e Talentos
+
+**Modificado**
+- **Página inicial:** caixas novas com Builds da comunidade e Apoiadores, trocando sozinhas
+- **Builder Maker:** botão Publicar ao lado de Salvar; publicar de novo atualiza a mesma build
+- **Comunidade:** builds, tier lists e servidores mostram a data de publicação e de atualização
+
+**Corrigido**
+- **Builder Maker:** cálculos revistos (qualidade, herança das armaduras de chefe, talentos e Charuto/Incenso não somam mais)
+- **Comunidade:** depois de publicar, as builds dos outros pareciam sumir da lista
+
+Confira e deixe sua avaliação nas builds:
+https://fantasfor.github.io/fantasfor-soulmask-wiki/

@@ -24,7 +24,8 @@ const SYNC_KEYS = {
   'soulmask-map-markers': 'replace',
   'soulmask-map-visited': 'replace',
   'soulmask-comfort-check': 'replace',
-  'soulmask-favorites': 'replace' // favoritos (favorites.js): páginas e publicações
+  'soulmask-favorites': 'replace', // favoritos (favorites.js): páginas e publicações
+  soulmask_builder_published_v1: 'replace' // build salva -> publicação na comunidade (builder-community.js)
 };
 const META_KEY = 'cloud_sync_meta';
 

@@ -906,6 +906,10 @@ def main():
     with open(LEGACY_MAP_PATH, "w", encoding="utf-8") as f:
         json.dump(LEGACY_MAP, f, ensure_ascii=False, indent=0)
 
+    # dados de cálculo do Builder e da página Base de cálculos (qualidade, herança, grupos de alimento, talentos)
+    import builder_calc
+    builder_calc.patch(DATA_DIR)
+
     log("resumo:", dict(STATS))
     log("pronto em %.0fs" % (time.time() - t0))
 

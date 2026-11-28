@@ -15,16 +15,38 @@
         <p class="home-top-caption" data-i18n-html="home.caption">Sua contribuição nos ajuda a manter o site ativo, adquirir o domínio<br>e continuar trazendo conteúdo atualizado para a comunidade.</p>
         <a class="home-support-btn" href="#apoie" data-i18n="home.supportBtn">Apoie o site</a>
       </div>
+      <!-- builds, apoiadores e servidores ficam na coluna da esquerda, logo abaixo do texto:
+           a caixa "Apoie o site" ocupa as duas linhas à direita e não empurra nada para baixo -->
+      <div class="home-top-boxes">
+      <!-- builds e apoiadores (home-community.js): 1 card por vez, no mesmo estilo dos servidores, rolando para cima;
+           lado a lado com a largura do bloco de servidores; no celular ficam empilhadas -->
+      <div class="home-community" id="home-community" hidden>
+        <section class="home-servers home-box" id="home-builds" aria-labelledby="home-builds-title">
+          <div class="home-servers-head">
+            <h2 id="home-builds-title" data-i18n="home.builds.title">Builds da comunidade</h2>
+            <a class="home-servers-all" href="#comunidade?tipo=build" data-i18n="home.builds.all">Ver todas</a>
+          </div>
+          <div class="home-rot" data-list aria-live="polite"></div>
+        </section>
+        <section class="home-servers home-box" id="home-supporters" aria-labelledby="home-sup-title">
+          <div class="home-servers-head">
+            <h2 id="home-sup-title" data-i18n="home.sup.title">Apoiadores</h2>
+            <a class="home-servers-all" href="#apoie" data-i18n="home.sup.cta">Apoiar o site</a>
+          </div>
+          <div class="home-rot" data-list aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="home-servers" id="home-servers" aria-labelledby="home-servers-title" hidden>
+        <div class="home-servers-head">
+          <h2 id="home-servers-title" data-i18n="home.servers.title">Servidores em destaque</h2>
+          <a class="home-servers-all" href="#servidores" data-i18n="home.servers.all">Ver todos os servidores</a>
+        </div>
+        <div class="home-servers-list" data-list></div>
+      </section>
+      </div>
     </div>
   </div>
-
-  <section class="home-servers" id="home-servers" aria-labelledby="home-servers-title" hidden>
-    <div class="home-servers-head">
-      <h2 id="home-servers-title" data-i18n="home.servers.title">Servidores em destaque</h2>
-      <a class="home-servers-all" href="#servidores" data-i18n="home.servers.all">Ver todos os servidores</a>
-    </div>
-    <div class="home-servers-list" data-list></div>
-  </section>
 
   <nav class="home-quick-nav" aria-label="Navegação rápida" data-i18n-aria="home.quickNav">
     <a class="home-nav-square" href="#comunidade"><span class="home-nav-box"><img class="home-nav-icon" src="assets/img/home-icons/comunidade.webp" alt="" aria-hidden="true"></span><span class="home-nav-text" data-i18n="nav.community">Comunidade</span></a>

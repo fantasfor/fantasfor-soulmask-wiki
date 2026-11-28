@@ -12,7 +12,7 @@ import { esc, normalize, fmtNum } from '../data.js';
 import { fuzzyQuery, fuzzyText, fuzzyScore, isExact } from '../fuzzy.js';
 import { loadFirebase, getUser, onUser, requireUser, publicName } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
-import { reviewsHtml, bindReviews, commentCount, score } from '../social.js';
+import { reviewsHtml, bindReviews, commentCount, score, dateLine } from '../social.js';
 import { favButton, bindFavButtons } from '../favorites.js';
 
 const MODES = ['pvp', 'pve', 'pvpve'];
@@ -404,6 +404,7 @@ export async function initServersPage(root, params) {
           <h2 id="srv-viewer-title">${esc(d.name)}</h2>
           ${starsDisplay(r.avg, r.count)}
           <p class="tier-card-meta">${esc(t('srv.by', { n: d.author || t('account.anonymous') }))}${boosted(d) ? ` · <span class="srv-boost-tag srv-boost-inline">${esc(t('srv.featuredTag'))}</span>` : ''}</p>
+          ${dateLine(d, { tag: 'p' })}
         </div>
       </header>
       <div class="srv-badges">${badges(d)}${d.slots ? `<span class="srv-chip">${esc(t('srv.slotsN', { n: d.slots }))}</span>` : ''}</div>

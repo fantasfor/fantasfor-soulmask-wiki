@@ -77,6 +77,9 @@ PAGES: dict[str, tuple[str, str, str]] = {
               'Todas as armas de Soulmask com dano, durabilidade e atributos, por tipo de arma.'),
     'atributos': ('Atributos', 'Soulmask atributos e qualidade dos NPCs',
                   'O que cada atributo de Soulmask faz e quanto a qualidade do NPC (10 a 15) aumenta cada valor.'),
+    'calculos': ('Base de cálculos', 'Soulmask cálculos de atributos e bônus',
+                 'Como Soulmask soma bônus fixos e de %, qualidade, herança de armaduras, conjuntos, talentos e '
+                 'alimentos, com fórmulas e exemplos.'),
     'cristais': ('Cristais Vermelhos', 'Soulmask cristais vermelhos da máscara',
                  'Cristais vermelhos de Soulmask: módulos da máscara, efeito de cada um, como crescem com a '
                  'qualidade e onde conseguir.'),
@@ -151,6 +154,9 @@ OG_EN: dict[str, tuple[str, str]] = {
               'Every Soulmask weapon with damage, durability and stats, by weapon type.'),
     'atributos': ('Soulmask Attributes & NPC Quality Explained',
                   'What every Soulmask attribute does and how much NPC quality (10 to 15) raises each one.'),
+    'calculos': ('Soulmask Calculation Basics — Stats, Bonuses & Quality',
+                 'How Soulmask adds flat and % bonuses, gear quality, armor inheritance, sets, talents and food, '
+                 'with formulas and examples.'),
     'cristais': ('Soulmask Red Crystals — Mask Modules Guide',
                  'Every Soulmask red crystal: mask module effects, how they scale with quality and where to get them.'),
     'chefes': ('Soulmask Bosses — Summoning, Drops & Armor Unlocks',

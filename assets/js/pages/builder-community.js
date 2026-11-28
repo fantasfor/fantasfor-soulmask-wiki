@@ -7,12 +7,33 @@ import { t, pick } from '../i18n.js';
 import { loadData, loadIndex, esc, escLines, normalize, L } from '../data.js';
 import { loadFirebase, getUser, onUser, requireUser, publicName } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
-import { reviewsHtml, bindReviews, cardStats, score, docTime } from '../social.js';
+import { reviewsHtml, bindReviews, cardStats, score, docTime, dateLine } from '../social.js';
 import { favButton, bindFavButtons } from '../favorites.js';
 import { compact, toBase64Url, fromBase64Url } from './builder.js';
 
 const DRAFT_KEY = 'soulmask_builder_draft_v3'; // build aberta no editor (gravada pelo builder.js)
+const SAVED_KEY = 'soulmask_builder_builds_v3'; // builds salvas (builder.js; acompanham a conta pelo cloud.js)
+// ligação build salva -> publicação: { idDaBuildSalva: idDoDocumento } (acompanha a conta pelo cloud.js)
+export const PUB_KEY = 'soulmask_builder_published_v1';
 const MAX_PER_USER = 20;
+
+const readJSON = (key, fallback) => {
+  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch (e) { return fallback; }
+};
+const savedBuilds = () => (Array.isArray(readJSON(SAVED_KEY, [])) ? readJSON(SAVED_KEY, []) : []).filter((b) => b && b.id);
+const pubMap = () => { const m = readJSON(PUB_KEY, {}); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; };
+const setPub = (savedId, docId) => {
+  const m = pubMap();
+  if (docId) m[savedId] = docId; else delete m[savedId];
+  try { localStorage.setItem(PUB_KEY, JSON.stringify(m)); } catch (e) { /* ignora */ }
+};
+// código da build (o mesmo do "Copiar link"); '' se a build estiver vazia
+const buildCode = (b) => {
+  if (!b) return '';
+  const c = compact({ optionalGroups: [], ...b });
+  const empty = !(c.t || []).some(Boolean) && !Object.keys(c.a || {}).length && !(c.w || []).some(Boolean) && !c.m;
+  return empty ? '' : toBase64Url(JSON.stringify(c));
+};
 const CODE_MAX = 6000;
 
 // lê o código de uma build publicada -> objeto compacto { n, c, t, a, w, m, f, ... }
@@ -71,10 +92,12 @@ export async function initBuilderCommunity(root, params) {
     <form class="tier-publish" id="bc-publish">
       <h2>${esc(t('bc.publishTitle'))}</h2>
       <p class="tier-muted">${esc(t('bc.publishHint'))}</p>
+      <select class="tier-entry-input" name="saved" id="bc-saved" aria-label="${esc(t('bc.pickSaved'))}"></select>
+      <p class="tier-muted bc-pub-info" data-pubinfo hidden></p>
       <input class="tier-entry-input" name="title" maxlength="80" required placeholder="${esc(t('bc.titlePh'))}" />
       <textarea class="tier-entry-input tier-textarea" name="note" maxlength="1000" rows="3" placeholder="${esc(t('bc.notePh'))}"></textarea>
       <div class="tier-publish-actions">
-        <button type="submit" class="tier-btn primary">${esc(t('tier.publish'))}</button>
+        <button type="submit" class="tier-btn primary" data-pubbtn>${esc(t('tier.publish'))}</button>
         <span class="tier-muted" data-status aria-live="polite"></span>
       </div>
     </form>
@@ -97,6 +120,9 @@ export async function initBuilderCommunity(root, params) {
     </div>`;
   const pubForm = panel.querySelector('#bc-publish');
   const pubStatus = pubForm.querySelector('[data-status]');
+  const savedSel = pubForm.querySelector('#bc-saved');
+  const pubInfo = pubForm.querySelector('[data-pubinfo]');
+  const pubBtn = pubForm.querySelector('[data-pubbtn]');
   const grid = panel.querySelector('#bc-grid');
   const search = panel.querySelector('#bc-search');
   const clsSel = panel.querySelector('#bc-class');
@@ -124,19 +150,75 @@ export async function initBuilderCommunity(root, params) {
     return empty ? '' : toBase64Url(JSON.stringify(c));
   };
 
+  // ---------------------------------------------------------------- escolher a build salva
+  // publicação ligada a esta build salva (só se ainda existir e for da conta logada)
+  const linkedDoc = (savedId) => {
+    const id = pubMap()[savedId];
+    const u = getUser();
+    return id ? docs.find((d) => d.id === id && (!u || d.uid === u.uid)) || null : null;
+  };
+  function fillSaved(preferId, force = false) {
+    const list = savedBuilds();
+    const keep = preferId || savedSel.value;
+    savedSel.innerHTML = list.length
+      ? `<option value="">${esc(t('bc.pickPh'))}</option>${list.map((b) => `<option value="${esc(b.id)}">${esc(b.name || t('builder.unnamed'))}${pubMap()[b.id] ? ' ★' : ''}</option>`).join('')}`
+      : `<option value="">${esc(t('bc.pickPh'))}</option>`;
+    savedSel.disabled = !list.length;
+    const before = savedSel.dataset.cur || '';
+    savedSel.value = list.some((b) => b.id === keep) ? keep : '';
+    savedSel.dataset.cur = savedSel.value;
+    // troca título/descrição só quando a build escolhida mudou (não apaga o que a pessoa digitou)
+    onPick(force || savedSel.value !== before);
+  }
+  // ao escolher: preenche título/descrição (da publicação, se já existe; senão da build) e mostra se vai atualizar
+  function onPick(force) {
+    const b = savedBuilds().find((x) => x.id === savedSel.value);
+    const pub = b ? linkedDoc(b.id) : null;
+    const none = !savedBuilds().length;
+    pubInfo.hidden = !pub && !none;
+    pubInfo.textContent = pub ? t('bc.alreadyPub') : (none ? t('bc.noSaved') : '');
+    pubBtn.textContent = t(pub ? 'bc.republish' : 'tier.publish');
+    if (!b) return;
+    if (force || !pubForm.elements.title.value) pubForm.elements.title.value = (pub?.title || b.name || '').slice(0, 80);
+    if (force || !pubForm.elements.note.value) pubForm.elements.note.value = (pub ? pub.note : b.description) || '';
+  }
+  savedSel.addEventListener('change', () => { pubStatus.textContent = ''; savedSel.dataset.cur = savedSel.value; onPick(true); });
+
   // ---------------------------------------------------------------- abas
-  function setView(v) {
+  function setView(v, { pick: pickId } = {}) {
     view = v;
     tabs.querySelectorAll('[data-btab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.btab === v)));
     shell.hidden = v !== 'editor';
     panel.hidden = v !== 'community';
     if (v === 'community') {
-      const d = draft();
-      if (!pubForm.elements.title.value) pubForm.elements.title.value = d?.name || '';
-      if (!pubForm.elements.note.value) pubForm.elements.note.value = d?.description || '';
+      fillSaved(pickId || savedSel.value || draft()?.id || '', Boolean(pickId));
       if (!loaded) fetchDocs(); else renderGrid();
     }
   }
+
+  // botão "Publicar" do editor: salva (o mesmo "Salvar build") e publica/atualiza ali mesmo, sem trocar de aba;
+  // título e descrição vêm do nome e da descrição da build; a confirmação aparece no aviso do editor
+  const editorStatus = root.querySelector('#buildSaveStatus');
+  let statusTimer = null;
+  const sayEditor = (msg) => {
+    if (!editorStatus) return;
+    editorStatus.textContent = msg;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { if (editorStatus.textContent === msg) editorStatus.textContent = ''; }, 4000);
+  };
+  const pubEditorBtn = root.querySelector('#actionPublishBuild');
+  pubEditorBtn?.addEventListener('click', async () => {
+    root.querySelector('#actionSaveBuild')?.click();
+    const id = draft()?.id || '';
+    const b = savedBuilds().find((x) => x.id === id);
+    if (!b) { sayEditor(t('tier.saveError')); return; }
+    pubEditorBtn.disabled = true;
+    try {
+      await publishSaved(b, (b.name || t('builder.unnamed')).trim().slice(0, 80), b.description, sayEditor);
+    } finally {
+      pubEditorBtn.disabled = false;
+    }
+  });
   tabs.addEventListener('click', (e) => {
     const b = e.target.closest('[data-btab]');
     if (b) setView(b.dataset.btab);
@@ -152,6 +234,7 @@ export async function initBuilderCommunity(root, params) {
       docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       loaded = true;
       renderGrid();
+      onPick(false); // agora dá para saber se a build escolhida já está publicada
     } catch (e) {
       console.warn('builds', e);
       grid.innerHTML = `<p class="tier-muted">${esc(t('bc.loadError'))}</p>`;
@@ -180,6 +263,7 @@ export async function initBuilderCommunity(root, params) {
           <span class="social-card-stats">${cardStats(d)}</span>
         </span>
         <span class="tier-card-meta">${d.photo ? `<img src="${esc(d.photo)}" alt="" referrerpolicy="no-referrer" />` : ''}${esc(d.author)}</span>
+        ${dateLine(d)}
         ${buildPreview(cat, d.code)}
         ${d.note ? `<span class="tier-card-note">${esc(d.note)}</span>` : ''}
       </button>`).join('')
@@ -198,6 +282,7 @@ export async function initBuilderCommunity(root, params) {
         <span class="tier-list-eyebrow">${esc(t('nav.builder'))}</span>
         <h2 id="bc-viewer-title">${esc(d.title)}</h2>
         <p class="tier-card-meta">${d.photo ? `<img src="${esc(d.photo)}" alt="" referrerpolicy="no-referrer" />` : ''}${esc(d.author)}</p>
+        ${dateLine(d, { tag: 'p' })}
         ${starsDisplay(r.avg, r.count)}
       </header>
       ${d.note ? `<div class="tier-note"><strong>${esc(t('tier.authorNote'))}</strong><p>${escLines(d.note)}</p></div>` : ''}
@@ -224,32 +309,63 @@ export async function initBuilderCommunity(root, params) {
   bindFavButtons(viewer);
 
   // ---------------------------------------------------------------- publicar / atualizar / apagar
+  // Cada publicação é um documento próprio (builds/{uid}_{data}); publicar de novo a mesma build salva
+  // atualiza o documento ligado a ela. As regras do Firestore só deixam o dono criar/mudar/apagar a sua.
+  // formulário da aba Comunidade: escolhe a build salva, título e descrição
   async function publish() {
-    const u = await requireUser();
-    if (!u) return;
-    const code = draftCode();
-    if (!code) { pubStatus.textContent = t('bc.emptyBuild'); return; }
-    if (code.length > CODE_MAX) { pubStatus.textContent = t('bc.tooBig'); return; }
+    const b = savedBuilds().find((x) => x.id === savedSel.value);
+    if (!b) { pubStatus.textContent = t(savedBuilds().length ? 'bc.pickFirst' : 'bc.noSaved'); savedSel.focus(); return; }
     const title = pubForm.elements.title.value.trim().slice(0, 80);
     if (!title) { pubForm.elements.title.focus(); return; }
-    if (loaded && docs.filter((d) => d.uid === u.uid).length >= MAX_PER_USER) { pubStatus.textContent = t('bc.maxReached', { n: MAX_PER_USER }); return; }
-    pubStatus.textContent = t('account.syncing');
+    const ok = await publishSaved(b, title, pubForm.elements.note.value, (msg) => { pubStatus.textContent = msg; });
+    if (ok) fillSaved(b.id, true);
+  }
+
+  // publica (ou atualiza a publicação ligada a) uma build salva; say(msg) mostra o andamento
+  async function publishSaved(b, title, noteText, say) {
+    const u = await requireUser();
+    if (!u) return false;
+    const code = buildCode(b);
+    if (!code) { say(t('bc.emptyBuild')); return false; }
+    if (code.length > CODE_MAX) { say(t('bc.tooBig')); return false; }
+    const note = String(noteText || '').trim().slice(0, 1000);
+    const cls = String(b.tribe || '').slice(0, 40);
+    say(t('account.syncing'));
     try {
       const fb = await loadFirebase();
-      const { doc, setDoc, serverTimestamp } = fb.store;
-      const id = `${u.uid}_${Date.now()}`;
-      await setDoc(doc(fb.db, 'builds', id), {
-        uid: u.uid, author: publicName(u), photo: (u.photoURL || '').slice(0, 500), title,
-        note: pubForm.elements.note.value.trim().slice(0, 1000), cls: String(draft()?.tribe || '').slice(0, 40), code,
-        ratings: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
-      });
-      pubStatus.textContent = t('bc.published');
-      pubForm.reset();
-      sortSel.value = 'mine';
+      const { doc, setDoc, updateDoc, getDoc, serverTimestamp } = fb.store;
+      // publicação já ligada a esta build? (confere no banco: pode ter sido apagada ou ser de outra conta)
+      let existing = null;
+      const linkedId = pubMap()[b.id];
+      if (linkedId) {
+        existing = docs.find((d) => d.id === linkedId) || null;
+        if (!existing) {
+          const snap = await getDoc(doc(fb.db, 'builds', linkedId)).catch(() => null);
+          if (snap?.exists()) existing = { id: snap.id, ...snap.data() };
+        }
+        if (!existing || existing.uid !== u.uid) { existing = null; setPub(b.id, null); }
+      }
+      if (existing) {
+        await updateDoc(doc(fb.db, 'builds', existing.id), { title, note, cls, code, author: publicName(u), updatedAt: serverTimestamp() });
+        say(t('bc.republished'));
+      } else {
+        if (loaded && docs.filter((d) => d.uid === u.uid).length >= MAX_PER_USER) { say(t('bc.maxReached', { n: MAX_PER_USER })); return false; }
+        const id = `${u.uid}_${Date.now()}`;
+        await setDoc(doc(fb.db, 'builds', id), {
+          uid: u.uid, author: publicName(u), photo: (u.photoURL || '').slice(0, 500), title, note, cls, code,
+          ratings: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+        setPub(b.id, id);
+        say(t('bc.publishedShort'));
+      }
+      // a lista continua mostrando todas as builds (antes ela trocava para "Minhas publicações",
+      // e parecia que as builds dos outros tinham sumido)
       await fetchDocs();
+      return true;
     } catch (e) {
       console.warn('publish build', e);
-      pubStatus.textContent = t('tier.saveError');
+      say(t('tier.saveError'));
+      return false;
     }
   }
   pubForm.addEventListener('submit', (e) => { e.preventDefault(); publish(); });
@@ -291,6 +407,8 @@ export async function initBuilderCommunity(root, params) {
         const fb = await loadFirebase();
         await fb.store.deleteDoc(fb.store.doc(fb.db, 'builds', d.id));
         docs = docs.filter((x) => x.id !== d.id);
+        Object.entries(pubMap()).forEach(([sid, did]) => { if (did === d.id) setPub(sid, null); });
+        if (view === 'community') fillSaved();
         closeViewer();
         renderGrid();
       } catch (err) {

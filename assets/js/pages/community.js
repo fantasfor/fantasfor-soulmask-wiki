@@ -6,7 +6,7 @@ import { t, locale } from '../i18n.js';
 import { esc, escLines, normalize } from '../data.js';
 import { loadFirebase, onUser } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
-import { reviewsHtml, bindReviews, cardStats, commentCount, score, docTime } from '../social.js';
+import { reviewsHtml, bindReviews, cardStats, commentCount, score, docTime, dateLine } from '../social.js';
 import { favButton, bindFavButtons, getFavs, favPages, pageIcon, pageLabel } from '../favorites.js';
 import { buildPreview, loadBuildCatalog } from './builder-community.js';
 
@@ -106,7 +106,8 @@ export async function initCommunityPage(root, params) {
         ${favButton(it.favId, { compact: true })}
       </span>
       <strong class="tier-card-title">${esc(it.title)}</strong>
-      <span class="tier-card-meta">${img}${esc(it.author || t('account.anonymous'))}${it.time ? ` · ${esc(new Date(it.time).toLocaleDateString(locale()))}` : ''}</span>
+      <span class="tier-card-meta">${img}${esc(it.author || t('account.anonymous'))}</span>
+      ${dateLine(d)}
       ${preview(it)}
       ${it.text ? `<span class="tier-card-note">${esc(it.text)}</span>` : ''}
       <span class="social-card-stats">${cardStats(d)}</span>
@@ -161,6 +162,7 @@ export async function initCommunityPage(root, params) {
         <span class="tier-list-eyebrow">${esc(t(TYPES[it.type].label))}</span>
         <h2 id="cm-viewer-title">${esc(it.title)}</h2>
         <p class="tier-card-meta">${it.photo ? `<img src="${esc(it.photo)}" alt="" referrerpolicy="no-referrer" />` : ''}${esc(it.author || t('account.anonymous'))}</p>
+        ${dateLine(d, { tag: 'p' })}
         ${starsDisplay(r.avg, r.count)}
       </header>
       ${it.text ? `<div class="tier-note"><p>${escLines(it.text)}</p></div>` : ''}

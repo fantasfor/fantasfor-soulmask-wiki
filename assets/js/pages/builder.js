@@ -131,7 +131,8 @@ export async function initBuilderPage(root, params) {
     expCode: $('#talentExportCode'),
     expStatus: $('#talentExportStatus'),
     expPreview: $('#talentExportPreview'),
-    mastery: $('#masterySelector')
+    mastery: $('#masterySelector'),
+    descMirror: $('#buildDescriptionMirror')
   };
 
   let talents; let pieces; let sets; let foodsIdx; let weaponsIdx; let masksIdx; let meta; let legacy; let masteryData;
@@ -225,6 +226,13 @@ export async function initBuilderPage(root, params) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedBuilds)); } catch (e) { /* ignora */ }
   }
 
+  // Observação da build: a caixa cresce com o texto (sem barra de rolagem interna), começando com 8 linhas
+  function autoGrow(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = `${ta.scrollHeight + 2}px`;
+  }
+
   function flash(node, msg) {
     if (!node) return;
     node.textContent = msg;
@@ -255,7 +263,7 @@ export async function initBuilderPage(root, params) {
       return `
         <div class="selector-shell ${optional ? 'optional-slot' : ''}">
           <button type="button" class="selector-tile-icon ${typeCls} ${x ? 'selected' : 'empty'} ${pickerSlot === i ? 'selected' : ''}" data-slot="${i}"
-            style="--icon-image:${x?.icon ? `url('${esc(x.icon)}')` : 'none'}" aria-label="${esc(x ? pick(x, 'name') : slotLabel(i))}" title="${esc(x ? pick(x, 'name') : slotLabel(i))}"></button>
+            style="--icon-image:${x?.icon ? `url('${esc(x.icon)}')` : 'none'}" aria-label="${esc(x ? pick(x, 'name') : slotLabel(i))}" ${x ? `data-tip-talent="${esc(x.id)}"` : `title="${esc(slotLabel(i))}"`}></button>
           ${optional ? `<button type="button" class="remove-optional-slot" data-remove="${i}" aria-label="${esc(t('builder.removeOptional'))}">-</button>` : ''}
           <span class="selector-label">${esc(x ? pick(x, 'name') : slotLabel(i))}</span>
         </div>`;
@@ -374,7 +382,7 @@ export async function initBuilderPage(root, params) {
         x.levels.length > 1 ? `<span class="talent-badge muted">${esc(t('builder.levelsN', { n: x.levels.length }))}</span>` : ''
       ].join('');
       return `
-      <button type="button" class="talent-row ${x.id === current ? 'selected' : ''}" data-talent="${esc(x.id)}" style="--row-color:${typeColor(x.type)}" ${taken.has(x.id) ? `disabled title="${esc(t('builder.alreadyUsed'))}"` : ''}>
+      <button type="button" class="talent-row ${x.id === current ? 'selected' : ''}" data-talent="${esc(x.id)}" data-tip-talent="${esc(x.id)}" style="--row-color:${typeColor(x.type)}" ${taken.has(x.id) ? `disabled title="${esc(t('builder.alreadyUsed'))}"` : ''}>
         ${x.icon ? `<img src="${esc(x.icon)}" alt="" loading="lazy" />` : '<span class="talent-row-noicon"></span>'}
         <span class="talent-row-text">
           <span class="talent-row-name">${esc(pick(x, 'name'))}</span>
@@ -389,6 +397,17 @@ export async function initBuilderPage(root, params) {
   // ---------------------------------------------------------------- armadura
   const quality = () => state.quality || 0;
   const qmul = (p) => (p?.qmul ? p.qmul[quality()] || 1 : 1);
+  // a qualidade só multiplica atributos de pacote (PropPackID); os fixos (nq = DefaultZhuangBeiProp) não mudam
+  const statMult = (p, st) => (st.nq ? 1 : qmul(p));
+
+  // herança: peças fabricadas consumindo outra (ex.: armaduras de chefe Avançadas, Armadura Aprimorada) herdam os
+  // atributos dela. Usa o caso mais forte: a opção "Aprimorada" (JingHua), que por sua vez herda do Traje de Aço.
+  function inheritChain(p, seen = new Set()) {
+    if (!p?.inh?.length || seen.has(p.id)) return [];
+    seen.add(p.id);
+    const src = pieces.get(p.inh.find((id) => /JingHua/i.test(id)) || p.inh[p.inh.length - 1]);
+    return src ? [src, ...inheritChain(src, seen)] : [];
+  }
 
   // slot com o nome embaixo (Armadura, Luvas, Arma 1, Bebida...)
   function slotCell(attrs, item, label) {
@@ -534,10 +553,21 @@ export async function initBuilderPage(root, params) {
 
   function renderTotals() {
     const gear = new Map();
+    const chains = new Set();
     SLOTS.forEach((s) => {
       const p = pieces.get(state.armor[s]);
-      (p?.stats || []).forEach((st) => addStat(gear, st, qmul(p)));
+      (p?.stats || []).forEach((st) => addStat(gear, st, statMult(p, st)));
+      // atributos herdados da peça consumida na fabricação (e da que ela herdou)
+      const chain = inheritChain(p);
+      chain.forEach((src) => (src.stats || []).forEach((st) => addStat(gear, st, statMult(src, st))));
+      if (chain.length) chains.add(chain.map((x) => pick(x, 'name')).join(' ← '));
     });
+    // talentos: efeitos permanentes somam nos atributos; os condicionais (arma específica, distância...) vão à parte
+    const talentPerm = new Map();
+    const talentCond = [];
+    state.talents.slice(0, MAX_TALENT_SLOTS).map((id) => talentIdx.get(id)).filter(Boolean).forEach((x) => (x.fx || []).forEach((f) => {
+      if (f.cond) talentCond.push({ x, f }); else addStat(talentPerm, f);
+    }));
     equippedSets().forEach(({ set, n }) => (set.bonuses || []).filter((b) => n >= b.n).forEach((b) => b.stats.forEach((st) => addStat(gear, st))));
     const food = new Map();
     let maxDur = 0;
@@ -560,9 +590,20 @@ export async function initBuilderPage(root, params) {
       return `<li class="stat-line"><span class="stat-label">${esc(label)}</span><span class="stat-value">${esc(value)}${extra}</span></li>`;
     }).join('');
     const left = [];
-    if (gearLines) left.push(`<div><h3>${esc(t('builder.totalArmor'))}${quality() ? ` · ${rarityIcon(meta, quality() + 1, { decorative: true })} ${esc(qualityName(quality()))}` : ''}</h3><ul class="stat-list">${gearLines}</ul></div>`);
+    if (gearLines) {
+      const inhNote = chains.size ? `<p class="bt-note">${esc(t('builder.inheritNote', { list: [...chains].join('; ') }))}</p>` : '';
+      left.push(`<div><h3>${esc(t('builder.totalArmor'))}${quality() ? ` · ${rarityIcon(meta, quality() + 1, { decorative: true })} ${esc(qualityName(quality()))}` : ''}</h3><ul class="stat-list">${gearLines}</ul>${inhNote}</div>`);
+    }
     const bonus = setBonusHtml();
     if (bonus) left.push(bonus);
+    // bônus dos talentos (DT_GiftZongBiao: AttrInc e efeitos permanentes; os condicionais ficam listados)
+    if (talentPerm.size || talentCond.length) {
+      const condLines = talentCond.map(({ x, f }) => {
+        const where = f.cond === 'cond' ? t('builder.talentCond') : t('builder.talentWeapon', { w: pick(masteryTypeName[f.cond], 'name') || L(meta.weaponTypes?.[f.cond]) || f.cond });
+        return `<li class="stat-line"><span class="stat-label">${esc(pick(x, 'name'))} <small>(${esc(where)})</small></span><span class="stat-value">${esc(statParts(meta, f).value)}</span></li>`;
+      }).join('');
+      left.push(`<div><h3>${esc(t('builder.talentBonus'))}</h3>${talentPerm.size ? statList(meta, sortStats(talentPerm)) : ''}${condLines ? `<ul class="stat-list bt-cond">${condLines}</ul>` : ''}</div>`);
+    }
     if (weaponLines) left.push(`<div><h3>${esc(t('builder.weapons'))}</h3><ul class="stat-list">${weaponLines}</ul></div>`);
     // coluna da direita: cada alimento escolhido com a duração e os efeitos (dados de foods.json, os mesmos da página Alimentos)
     const chosen = state.foods.map((id) => foodsIdx.get(id)).filter((f) => f?.effects?.length);
@@ -652,6 +693,15 @@ export async function initBuilderPage(root, params) {
     state.optionalGroups = Array.from({ length: extra }, (_, i) => (['tribe', 'title', 'positive'].includes(state.optionalGroups[i]) ? state.optionalGroups[i] : null));
     state.talents = Array.from({ length: MAX_TALENT_SLOTS + extra }, (_, i) => (talentIdx.has(state.talents[i]) ? state.talents[i] : null));
     state.foods = Array.from({ length: FOOD_SLOTS.length }, (_, i) => (foodsIdx.has(state.foods[i]) ? state.foods[i] : null));
+    // builds antigas podiam ter dois alimentos do mesmo grupo (ex.: Charuto + Incenso): fica só o primeiro
+    const usedGrp = new Set();
+    state.foods = state.foods.map((id) => {
+      const grp = foodsIdx.get(id)?.grp;
+      if (!grp) return id;
+      if (usedGrp.has(grp)) return null;
+      usedGrp.add(grp);
+      return id;
+    });
     const savedWeapons = Array.isArray(state.weapons) ? state.weapons.slice(0, MAX_WEAPONS) : [];
     state.weapons = Array.from({ length: Math.max(2, savedWeapons.length) }, (_, i) => (weaponsIdx.has(savedWeapons[i]) ? savedWeapons[i] : null));
     state.mask = masksIdx.has(state.mask) ? state.mask : null;
@@ -667,6 +717,9 @@ export async function initBuilderPage(root, params) {
     state.armor = armor;
     el.name.value = state.name || '';
     el.desc.value = state.description || '';
+    if (el.descMirror) el.descMirror.value = el.desc.value;
+    autoGrow(el.desc);
+    autoGrow(el.descMirror);
     el.tribe.value = state.tribe || '';
     el.quality.value = String(state.quality || 0);
     syncQualityIcon();
@@ -835,7 +888,20 @@ export async function initBuilderPage(root, params) {
     const i = Number(b.dataset.foodSlot);
     const sub = FOOD_SLOTS[i];
     const opts = [...foodsIdx.values()].filter((f) => (sub === 'other' ? !['staple', 'drink', 'meat', 'veg', 'recreational'].includes(f.sub) : f.sub === sub) && f.effects?.length);
-    openPicker(el.foodPicker, opts, state.foods[i], (id) => { state.foods[i] = id; renderAll(); }, t('builder.removeFood'));
+    openPicker(el.foodPicker, opts, state.foods[i], (id) => {
+      state.foods[i] = id;
+      // alimentos do mesmo grupo de efeito se substituem no jogo (ex.: Charuto e Incenso): tira o outro
+      const grp = foodsIdx.get(id)?.grp;
+      if (grp) {
+        state.foods.forEach((other, j) => {
+          if (j !== i && other && foodsIdx.get(other)?.grp === grp) {
+            flash(el.status, t('builder.foodReplaced', { name: pick(foodsIdx.get(other), 'name') }));
+            state.foods[j] = null;
+          }
+        });
+      }
+      renderAll();
+    }, t('builder.removeFood'));
   });
   root.querySelector('#outfitToggle').addEventListener('click', (e) => {
     const b = e.target.closest('[data-sex]');
@@ -875,7 +941,73 @@ export async function initBuilderPage(root, params) {
   });
 
   el.name.addEventListener('input', () => { syncHeader(); renderExport(); saveDraft(); });
-  el.desc.addEventListener('input', saveDraft);
+  // Observação da build: o mesmo texto aparece (e pode ser editado) embaixo das habilidades de maestria
+  el.desc.addEventListener('input', () => { if (el.descMirror) el.descMirror.value = el.desc.value; autoGrow(el.desc); autoGrow(el.descMirror); saveDraft(); });
+  el.descMirror?.addEventListener('input', () => { el.desc.value = el.descMirror.value; autoGrow(el.desc); autoGrow(el.descMirror); saveDraft(); });
+  window.addEventListener('resize', () => { if (root.isConnected) { autoGrow(el.desc); autoGrow(el.descMirror); } });
+
+  // dica dos talentos: caixa no estilo do site, aparece rápido (sem o atraso do title) perto do talento, sem sair da tela.
+  // Vale para os talentos escolhidos e para a lista do seletor; no celular aparece ao tocar.
+  document.querySelectorAll('.talent-tip').forEach((n) => n.remove());   // de uma visita anterior à página
+  const tip = document.createElement('div');
+  tip.className = 'talent-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let tipTimer = null;
+  let tipFor = null;
+  function hideTip() {
+    clearTimeout(tipTimer);
+    tipFor = null;
+    tip.hidden = true;
+  }
+  function placeTip(target) {
+    const r = target.getBoundingClientRect();
+    const pad = 8;
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    let top = r.bottom + pad;                                     // embaixo do talento...
+    if (top + h > window.innerHeight - pad) top = r.top - h - pad; // ...ou em cima, se não couber
+    top = Math.max(pad, Math.min(top, window.innerHeight - h - pad));
+    let left = r.left + r.width / 2 - w / 2;
+    left = Math.max(pad, Math.min(left, window.innerWidth - w - pad));
+    tip.style.left = `${Math.round(left)}px`;
+    tip.style.top = `${Math.round(top)}px`;
+  }
+  function showTip(target) {
+    const x = talentIdx.get(target.dataset.tipTalent);
+    if (!x) return;
+    const desc = pick(x.levels?.[x.levels.length - 1], 'desc') || talentDesc(x) || '';
+    tip.style.setProperty('--tip-color', typeColor(x.type));
+    tip.innerHTML = `<div class="talent-tip-head">${x.icon ? `<img src="${esc(x.icon)}" alt="" />` : ''}<div><strong>${esc(pick(x, 'name'))}</strong><span>${esc(pick(x, 'type'))}</span></div></div>
+      ${desc ? `<p>${escLines(desc)}</p>` : ''}
+      ${x.excl?.length ? `<p class="talent-tip-excl">${esc(t('talents.exclusive'))} ${esc(x.excl.map(L).join(', '))}</p>` : ''}`;
+    tip.hidden = false;
+    tipFor = target;
+    placeTip(target);
+  }
+  root.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const target = e.target.closest('[data-tip-talent]');
+    if (!target || target === tipFor) return;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => showTip(target), 60);
+  });
+  root.addEventListener('pointerout', (e) => {
+    const target = e.target.closest('[data-tip-talent]');
+    if (target && !target.contains(e.relatedTarget)) hideTip();
+  });
+  // toque: mostra a dica do talento tocado (some ao tocar fora ou rolar a página)
+  root.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    const target = e.target.closest('[data-tip-talent]');
+    if (target) showTip(target); else hideTip();
+  });
+  window.addEventListener('scroll', () => { if (!tip.hidden) hideTip(); }, true);
+  root.addEventListener('click', (e) => { if (!e.target.closest('[data-tip-talent]') || e.pointerType !== 'touch') hideTip(); });
+  window.addEventListener('hashchange', hideTip);
   el.tribe.addEventListener('change', () => { state.tribe = el.tribe.value; syncHeader(); renderClassWeapons(); saveDraft(); });
   el.quality.addEventListener('change', () => { state.quality = Number(el.quality.value) || 0; syncQualityIcon(); renderTotals(); saveDraft(); });
   el.expLevel.addEventListener('change', () => { renderExport(); saveDraft(); });

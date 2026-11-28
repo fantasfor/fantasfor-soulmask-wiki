@@ -32,10 +32,12 @@ import { initServersPage } from './pages/servers.js';
 import { initWorkbenchPage } from './pages/workbench.js';
 import { initAttributesPage } from './pages/attributes.js';
 import { initRedCrystalsPage } from './pages/red-crystals.js';
+import { initCalcPage } from './pages/calc.js';
 import { initCommunityPage } from './pages/community.js';
 import { initBuilderCommunity } from './pages/builder-community.js';
 import { initFavorites, initHomeFavGrid } from './favorites.js';
 import { initHomeServers } from './pages/home-servers.js';
+import { initHomeCommunity } from './pages/home-community.js';
 
 // página -> função de inicialização (recebe o elemento raiz e os parâmetros da URL)
 const PAGE_INIT = {
@@ -55,7 +57,7 @@ const PAGE_INIT = {
   // editor (builder.js) + aba Comunidade (builder-community.js)
   'builder-maker': async (root, params) => { await initBuilderPage(root, params); await initBuilderCommunity(root, params); },
   comunidade: initCommunityPage,
-  home: (root) => { initHomeFavGrid(); return initHomeServers(root); }, // favoritas primeiro + 3 servidores em destaque
+  home: (root) => { initHomeFavGrid(); initHomeCommunity(root); return initHomeServers(root); }, // favoritas primeiro + builds/apoiadores + servidores em destaque
   mapa: initMapPage,
   plantio: initFarmingPage,
   reportar: initReportPage,
@@ -70,6 +72,7 @@ const PAGE_INIT = {
   bancada: initWorkbenchPage,
   atributos: initAttributesPage,
   cristais: initRedCrystalsPage,
+  calculos: initCalcPage,
   gdmbot: () => initGdmbotStore()
 };
 

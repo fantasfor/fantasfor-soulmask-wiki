@@ -109,6 +109,20 @@ body .fav-toggle.is-compact {
   font-size: 0.72rem;
 }
 
+/* "Publicado em ... · atualizado em ..." (social.js dateLine) nos cards e janelas da comunidade */
+.social-date-line {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+/* aviso "esta build já está publicada" no formulário de publicar do Builder */
+.bc-pub-info {
+  margin: 0;
+  color: #90d1ee;
+}
+
 .tier-reviews li.is-mine {
   border-color: rgba(144, 209, 238, 0.35);
 }
