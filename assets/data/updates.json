@@ -5,12 +5,16 @@
     "pt": {
       "added": [],
       "changed": [],
-      "fixed": []
+      "fixed": [
+        "Notas de atualização: uma versão nova que ainda não tem nenhuma novidade não aparece mais vazia na página inicial"
+      ]
     },
     "en": {
       "added": [],
       "changed": [],
-      "fixed": []
+      "fixed": [
+        "Update notes: a new version that has no changes yet no longer shows up empty on the home page"
+      ]
     }
   },
   {

@@ -422,7 +422,12 @@ async function renderHomeUpdates() {
   const list = document.getElementById('home-updates-list');
   if (!list) return;
   try {
-    const updates = await loadData('updates');
+    // versões ainda sem nenhuma novidade (a próxima, recém-aberta) não aparecem
+    const hasNotes = (u) => {
+      const n = u.pt || u.en || [];
+      return Array.isArray(n) ? n.length > 0 : Object.values(n).some((l) => Array.isArray(l) && l.length);
+    };
+    const updates = (await loadData('updates')).filter(hasNotes);
     if (!updates.length) {
       list.innerHTML = `<article class="home-update-card"><h3>${esc(t('home.notesNone'))}</h3></article>`;
       return;
