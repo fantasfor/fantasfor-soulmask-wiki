@@ -1,9 +1,14 @@
-// Eventos de invasão: linha do tempo de 24 h com o horário de cada esquadrão por região,
-// convertida para o fuso de quem visita. Dados: assets/data/events.json ("squads", em UTC; ver tools/build_guides.py).
+// Eventos de invasão: linha do tempo de 24 h com o horário de cada esquadrão por mapa, modo de jogo e região,
+// convertida para o fuso de quem visita. Dados: assets/data/events.json ("triggers", lido dos atores
+// BP_SpecialTriggerEventManager de cada modo nas fases GamePlay3; horários em UTC; ver tools/build_guides.py).
 import { t, pick, locale } from '../i18n.js';
-import { loadData, esc } from '../data.js';
+import { loadData, esc, moreBlock } from '../data.js';
+import { bindInfoTip } from '../info-tip.js';
 
-const LS_KEY = 'events_tl_v1';
+const LS_KEY = 'events_tl_v2';
+// modo do jogo -> botão da página (mesmos nomes do mapa interativo)
+const MODES = [['Default', 'survival'], ['PVP', 'pvp'], ['Management', 'tribe'], ['Action', 'warrior'], ['Creative', 'casual']];
+const MAPS = [['main', 'map.mapMain'], ['dlc', 'map.mapDlc']];
 
 const tzOffset = () => -new Date().getTimezoneOffset() / 60; // horas
 
@@ -70,8 +75,11 @@ function pieces(a, b) {
 export async function initEventsPage(root) {
   const regionEl = root.querySelector('#ev-region');
   const tzEl = root.querySelector('#ev-tz');
+  const mapEl = root.querySelector('#ev-map');
+  const modeEl = root.querySelector('#ev-mode');
   const sqEl = root.querySelector('#ev-squads');
   const sqNextEl = root.querySelector('#ev-squads-next');
+  const noteEl = root.querySelector('#ev-mode-note');
   let data;
   try {
     data = await loadData('events');
@@ -79,6 +87,7 @@ export async function initEventsPage(root) {
     sqEl.innerHTML = `<div class="items-error">${esc(t('common.errorLoading', { msg: e.message }))}</div>`;
     return;
   }
+  const triggers = data.triggers || {};
   // preenche o seletor com todos os fusos (depois de "Meu fuso horário" e "UTC")
   const frag = document.createDocumentFragment();
   const zones = mainZones();
@@ -91,8 +100,19 @@ export async function initEventsPage(root) {
   tzEl.appendChild(frag);
 
   let st = {};
-  try { st = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (e) { st = {}; }
+  try { st = JSON.parse(localStorage.getItem(LS_KEY) || localStorage.getItem('events_tl_v1') || '{}') || {}; } catch (e) { st = {}; }
   if (st.region) regionEl.value = st.region;
+  if (!regionEl.value) regionEl.value = 'SouthAmerica';
+  let mapId = triggers[st.map] ? st.map : 'main';
+  let mode = MODES.some(([m]) => m === st.mode) ? st.mode : 'Default';
+  const chips = (el, list, cur, attr) => {
+    el.innerHTML = list.map(([v, key]) => `<button type="button" class="guide-chip" data-${attr}="${v}" aria-pressed="${v === cur}">${esc(t(key))}</button>`).join('');
+  };
+  const paintChips = () => {
+    chips(mapEl, MAPS, mapId, 'map');
+    chips(modeEl, MODES.map(([m, k]) => [m, `map.mode.${k}`]), mode, 'mode');
+  };
+  paintChips();
   if (st.tz) {
     // fuso salvo antes (lista completa) -> a cidade principal do mesmo horário
     const off = ['local', 'utc'].includes(st.tz) ? null : zoneOffset(st.tz);
@@ -101,35 +121,77 @@ export async function initEventsPage(root) {
   }
   if (!tzEl.value) tzEl.value = 'local';
 
-  // o que cada evento traz (resumo curto; dados do gerenciador de eventos do mapa)
+  // eventos do mapa e modo escolhidos; nome repetido (ex.: Expedição dos Saqueadores) ganha "dia N+"
+  const rowsOf = () => {
+    const list = triggers[mapId]?.[mode] || [];
+    const seen = {};
+    list.forEach((e) => { const n = pick(e, 'name'); seen[n] = (seen[n] || 0) + 1; });
+    return list.map((e) => ({ ...e, label: pick(e, 'name') || e.key, dup: seen[pick(e, 'name')] > 1 }));
+  };
+  const chanceTxt = (e) => t('events.chance', { p: e.pct, m: e.every });
+  const dayTxt = (e) => (e.day ? t('events.fromDay', { n: e.day }) : t('events.fromStart'));
+
+  // o que cada evento traz: um cartão por tipo de evento, com os números do jogo
   const infoEl = root.querySelector('#ev-info');
-  if (infoEl) {
-    infoEl.innerHTML = (data.squads || []).map((s) => `
-      <article class="ev-info-card">
-        <h3>${esc(pick(s, 'name'))}</h3>
-        <p>${esc(t(`events.desc.${s.id}`))}</p>
-        <p class="ev-info-reward"><strong>${esc(t('events.rewards'))}</strong> ${esc(t(`events.reward.${s.id}`))}</p>
-      </article>`).join('');
+  function renderInfo() {
+    if (!infoEl) return;
+    const groups = new Map();
+    rowsOf().forEach((e) => { if (!groups.has(e.key)) groups.set(e.key, []); groups.get(e.key).push(e); });
+    infoEl.innerHTML = [...groups].map(([key, list]) => {
+      const span = (k) => { const v = list.map((e) => e[k]); const a = Math.min(...v); const b = Math.max(...v); return a === b ? `${a}` : `${a}–${b}`; };
+      const pills = [
+        t('events.chance', { p: span('pct'), m: span('every') }),
+        t('events.maxDay', { n: span('max') }),
+        list.every((e) => !e.day) ? t('events.fromStart') : t('events.fromDay', { n: span('day') }),
+      ];
+      const long = t(`events.more.${key}`);
+      return `<article class="ev-info-card">
+        <h3>${esc(list[0].label)}</h3>
+        <p>${esc(t(`events.desc.${key}`))}</p>
+        <div class="ev-pills">${pills.map((p) => `<span class="ev-pill">${esc(p)}</span>`).join('')}</div>
+        ${long && long !== `events.more.${key}` ? moreBlock(`<p>${esc(long)}</p>`) : ''}
+      </article>`;
+    }).join('');
   }
 
+  // caixa de dica decorada nas barras da linha do tempo
+  let current = [];
+  bindInfoTip(sqEl, (kind, idx) => {
+    const e = current[Number(idx)];
+    if (kind !== 'ev' || !e) return null;
+    const lines = [e.win || t('events.allDay'), chanceTxt(e), t('events.maxDay', { n: e.max }), dayTxt(e)];
+    return { name: e.label, sub: t(`map.mode.${MODES.find(([m]) => m === mode)[1]}`), desc: lines.join('\n'), color: '#90d1ee' };
+  });
+
   function render() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ ...st, region: regionEl.value, tz: tzEl.value })); } catch (e) { /* ignora */ }
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ ...st, region: regionEl.value, tz: tzEl.value, map: mapId, mode })); } catch (e) { /* ignora */ }
     const tz = tzEl.value;
     const off = tz === 'utc' ? 0 : (tz === 'local' ? tzOffset() : (zoneOffset(tz) ?? tzOffset()));
     const now = new Date();
     const nowH = mod24(now.getUTCHours() + now.getUTCMinutes() / 60 + off);
-    const rows = (data.squads || []).map((s) => ({ label: pick(s, 'name'), spans: s.times[regionEl.value] ? [s.times[regionEl.value]] : [] }));
+    const list = rowsOf();
+    const allDay = list.every((e) => !e.times);
+    regionEl.disabled = allDay;
+    if (noteEl) noteEl.textContent = allDay ? t('events.allDayNote') : t('events.timedNote');
+    const rows = list.map((e) => {
+      const span = e.times ? e.times[regionEl.value] : null;
+      const tagKey = `events.tag.${e.key}`;
+      const tag = t(tagKey) !== tagKey ? t(tagKey) : `${t('events.dayTag', { n: e.day })} · ${e.pct}%`;
+      return { ...e, label: e.dup ? `${e.label} · ${tag}` : e.label, spans: span ? [span] : [], all: !e.times };
+    });
+    current = rows.map((r) => ({ ...r, win: r.all ? '' : r.spans.map(([a, b]) => `${fmtH(a + off)} - ${fmtH(b + off)}`).join(', ') }));
     const hours = Array.from({ length: 25 }, (_, h) => h);
     sqEl.innerHTML = `
       <div class="ev-axis">${hours.filter((h) => h % 3 === 0).map((h) => `<span style="left:${(h / 24) * 100}%">${String(h).padStart(2, '0')}h</span>`).join('')}</div>
-      ${rows.map((r) => `
+      ${rows.map((r, i) => `
         <div class="ev-row ev-row-squad">
           <span class="ev-label">${esc(r.label)}</span>
           <div class="ev-track">
             ${hours.slice(0, 24).map((h) => `<i class="ev-tick" style="left:${(h / 24) * 100}%"></i>`).join('')}
+            ${r.all ? `<span class="ev-bar ev-bar-all" style="left:0;width:100%" tabindex="0" data-tip="ev:${i}">${esc(t('events.allDay'))}</span>` : ''}
             ${r.spans.flatMap(([a, b]) => pieces(a + off, b + off).map(([x, y]) => {
     const label = `${fmtH(a + off)} - ${fmtH(b + off)}`;
-    return `<span class="ev-bar" style="left:${(x / 24) * 100}%;width:${((y - x) / 24) * 100}%" title="${esc(label)}">${y - x >= 2 ? esc(label) : ''}</span>`;
+    return `<span class="ev-bar" style="left:${(x / 24) * 100}%;width:${((y - x) / 24) * 100}%" tabindex="0" data-tip="ev:${i}">${y - x >= 2 ? esc(label) : ''}</span>`;
   })).join('')}
             <i class="ev-now" style="left:${(nowH / 24) * 100}%" title="${esc(t('events.now'))}"></i>
           </div>
@@ -147,8 +209,10 @@ export async function initEventsPage(root) {
         const start = mod24(a + off - nowH);
         if (!inside && (best === null || start < best)) best = start;
       });
-      const txt = active ? t('events.activeEnds', { d: dur(active.left) })
-        : (best !== null ? t('events.startsIn', { d: dur(best) }) : t('events.off'));
+      const txt = r.all ? t('events.anyTime')
+        : active ? t('events.activeEnds', { d: dur(active.left) })
+          : (best !== null ? t('events.startsIn', { d: dur(best) }) : t('events.off'));
+      if (r.all) active = { left: 0 };
       return `<div class="ev-next-item${active ? ' is-active' : ''}"><strong>${esc(r.label)}</strong><span>${esc(txt)}</span></div>`;
     }).join('');
   }
@@ -177,7 +241,17 @@ export async function initEventsPage(root) {
   }
 
   [regionEl, tzEl].forEach((el) => el.addEventListener('input', () => { render(); tickClock(); }));
+  [mapEl, modeEl].forEach((el) => el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-map], [data-mode]');
+    if (!b) return;
+    if (b.dataset.map) mapId = b.dataset.map;
+    if (b.dataset.mode) mode = b.dataset.mode;
+    paintChips();
+    render();
+    renderInfo();
+  }));
   render();
+  renderInfo();
   tickClock();
   let lastMin = new Date().getMinutes();
   const timer = setInterval(() => {

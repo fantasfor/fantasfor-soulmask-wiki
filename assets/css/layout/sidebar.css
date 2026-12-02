@@ -107,6 +107,36 @@
 .sidebar-social .social-tw:hover,
 .sidebar-social .social-tw:focus-visible { color: #a970ff; }
 
+/* atalho discreto para as outras wikis (7 Days to Die) */
+.sidebar-other-wiki {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-decoration: none;
+}
+
+.sidebar-other-wiki svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.sidebar-other-wiki strong {
+  color: #ece084;
+  font-weight: 600;
+}
+
+.sidebar-other-wiki:hover,
+.sidebar-other-wiki:focus-visible {
+  color: var(--accent);
+}
+
 .sidebar-brand-text {
   display: flex;
   flex-direction: column;

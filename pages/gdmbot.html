@@ -80,10 +80,11 @@
       text-transform: uppercase;
       text-decoration: none;
       cursor: pointer;
-      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+      transition: border-color 160ms ease, background 160ms ease;
     }
 
-    .gb-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    /* hover: só a borda acende (padrão de botões do site, components/game-buttons.css) */
+    .gb-btn:hover { border-color: var(--accent); }
 
     .gb-btn.buy {
       border-color: var(--gb-gold);
@@ -300,9 +301,9 @@
       <div class="gb-card"><h3>Gravação</h3><p>Grave teclado e mouse (cliques, arrastos e teclas seguradas) e reproduza com precisão.</p></div>
       <div class="gb-card"><h3>Busca de imagem</h3><p>Encontra botões e ícones na tela e clica neles, mesmo que mudem de lugar.</p></div>
       <div class="gb-card"><h3>SE / SENÃO</h3><p>Decide o que fazer conforme o que aparece na tela. Blocos podem ser aninhados.</p></div>
-      <div class="gb-card"><h3>Atalhos globais</h3><p>F9 inicia/para, F8 roda uma vez, F11 pausa — funcionam com o jogo em foco.</p></div>
+      <div class="gb-card"><h3>Atalhos globais</h3><p>F9 inicia, F10 para, F11 pausa, F8 roda uma vez e F5 grava — funcionam com o jogo em foco e podem ser trocados nas configurações.</p></div>
       <div class="gb-card"><h3>Builder Maker</h3><p>Exporte os talentos da sua build no site e aplique no jogo com um atalho.</p></div>
-      <div class="gb-card"><h3>Seguro</h3><p>Funciona offline, não coleta dados e solta automaticamente as teclas ao parar.</p></div>
+      <div class="gb-card"><h3>Seguro</h3><p>Funciona offline (a internet só é usada para entrar com Google e ativar o Pro), não coleta dados e solta as teclas automaticamente ao parar.</p></div>
     </div>
   </div>
 
@@ -362,7 +363,7 @@
         <summary>O Windows ou o antivírus mostrou um aviso. É seguro?</summary>
         <p>Programas que simulam teclado e mouse às vezes são marcados por engano (falso positivo), e o
           SmartScreen avisa sobre apps novos. Clique em "Mais informações" → "Executar assim mesmo".
-          O GDMbot não acessa a internet nem coleta dados.</p>
+          O GDMbot não coleta dados; ele só acessa a internet para ativar e conferir a licença Pro.</p>
       </details>
       <details>
         <summary>Posso usar em qualquer jogo?</summary>
@@ -377,8 +378,8 @@
       </details>
       <details>
         <summary>Paguei com Pix/boleto e a licença não apareceu</summary>
-        <p>Pix costuma ser aprovado em segundos; boleto leva até 3 dias úteis. A licença aparece sozinha em
-          <a href="#gdmbot">Minha conta</a> assim que o Mercado Pago confirmar — entre com a mesma conta Google usada na compra.</p>
+        <p>Pix costuma ser aprovado em segundos; boleto leva até 3 dias úteis. A licença aparece sozinha no
+          quadro <strong>Minha conta</strong> (ao lado dos planos, nesta página) assim que o Mercado Pago confirmar — entre com a mesma conta Google usada na compra.</p>
       </details>
       <details>
         <summary>E se eu me arrepender?</summary>

@@ -631,6 +631,51 @@
   font-size: 0.7rem;
 }
 
+/* mapa e modo de jogo (botões) e números de cada evento */
+.ev-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+
+.ev-picker {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.ev-mode-note {
+  margin: 0;
+}
+
+.ev-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.ev-pill {
+  padding: 2px 8px;
+  border: 1px solid #3a3d40;
+  background: #111212;
+  color: #d9d2c5;
+  font-size: 0.74rem;
+}
+
+.ev-bar[data-tip] {
+  cursor: help;
+}
+
+.ev-bar-all {
+  opacity: 0.55;
+}
+
+#ev-region:disabled {
+  opacity: 0.5;
+}
+
 /* ---------------------------------------------------------------- comandos */
 .cmd-search {
   display: grid;

@@ -9,7 +9,7 @@
       <div>
         <span class="comfort-tool-tag" data-i18n="events.tag">Linha do tempo</span>
         <h2 id="ev-sq-title" data-i18n="events.squadsTitle">Eventos de invasão</h2>
-        <p data-i18n="events.squadsHint">Esquadrões que aparecem no mapa em horário fixo, conforme a região do servidor.</p>
+        <p data-i18n="events.squadsHint">Esquadrões e mercadores que aparecem no mapa. A janela de horário depende do modo de jogo e da região do servidor.</p>
       </div>
       <div class="ev-clock" aria-live="off">
         <span class="ev-clock-time" id="ev-clock-time">--:--:--</span>
@@ -17,13 +17,20 @@
         <span class="ev-clock-zone" id="ev-clock-zone"></span>
       </div>
     </header>
+    <div class="ev-pickers">
+      <div class="ev-picker"><span data-i18n="events.map">Mapa</span><div id="ev-map" class="guide-chips" role="group"></div></div>
+      <div class="ev-picker"><span data-i18n="map.modeLabel">Modo de jogo</span><div id="ev-mode" class="guide-chips" role="group"></div></div>
+    </div>
+    <p id="ev-mode-note" class="ev-legend ev-mode-note"></p>
     <div class="guide-form">
       <label><span data-i18n="events.region">Região do servidor</span>
         <select id="ev-region" class="items-search-input">
           <option value="SouthAmerica" data-i18n="events.reg.SouthAmerica">América do Sul</option>
           <option value="America" data-i18n="events.reg.America">América do Norte</option>
           <option value="Europe" data-i18n="events.reg.Europe">Europa</option>
+          <option value="Africa" data-i18n="events.reg.Africa">África</option>
           <option value="Asia" data-i18n="events.reg.Asia">Ásia</option>
+          <option value="China" data-i18n="events.reg.China">China</option>
           <option value="Oceania" data-i18n="events.reg.Oceania">Oceania</option>
         </select></label>
       <label><span data-i18n="events.tz">Mostrar horários em</span>
@@ -38,6 +45,7 @@
 
   <section class="guide-explain" aria-labelledby="ev-info-title">
     <h2 id="ev-info-title" data-i18n="events.infoTitle">O que cada evento traz</h2>
+    <p class="ev-legend" data-i18n="events.infoHint">Números do jogo para o mapa e o modo escolhidos acima.</p>
     <div id="ev-info" class="ev-info"></div>
   </section>
 </section>

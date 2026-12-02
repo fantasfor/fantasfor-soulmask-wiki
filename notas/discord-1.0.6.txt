@@ -1,0 +1,6 @@
+**Soulmask Fantasfor Wiki - Atualização 1.0.6**
+
+**Corrigido**
+- **Notas de atualização:** uma versão nova ainda sem novidades não aparece mais vazia na página inicial
+
+https://fantasfor.github.io/fantasfor-soulmask-wiki/

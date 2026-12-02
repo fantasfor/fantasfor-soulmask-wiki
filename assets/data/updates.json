@@ -3,17 +3,33 @@
     "version": "1.0.6",
     "date": "2026-11-28",
     "pt": {
-      "added": [],
-      "changed": [],
+      "added": [
+        "Barra lateral: atalho discreto \"Outras wikis: 7 Days to Die\", embaixo do nome do site",
+        "Eventos de invasão: escolha de mapa (Floresta de Névoa Nuvem ou Areias Errantes) e de modo de jogo; eventos que faltavam (Mercador da Tribo, Rei Saqueador da Região e os esquadrões dos Bandidos da Areia da DLC) e as regiões África e China; cada evento mostra a chance a cada intervalo, o máximo por dia e a partir de que dia do servidor aparece, com caixa de dica decorada nas barras"
+      ],
+      "changed": [
+        "Eventos de invasão: horários agora lidos dos arquivos do jogo (gerenciador de eventos de cada modo); em Sobrevivência e PvP cada evento tem a janela da região, e em Tribo, Guerreiro e Casual podem acontecer o dia todo",
+        "GDMbot: botões no padrão do site (só a borda acende ao passar o mouse)"
+      ],
       "fixed": [
-        "Notas de atualização: uma versão nova que ainda não tem nenhuma novidade não aparece mais vazia na página inicial"
+        "Notas de atualização: uma versão nova que ainda não tem nenhuma novidade não aparece mais vazia na página inicial",
+        "Eventos de invasão: \"Expedição da Masmorra\" e \"Rei das Sombras\" não eram nomes do jogo (são a Aventura dos Saqueadores das masmorras e o Rei Saqueador da Região); a Aventura dos Saqueadores tinha só um horário, e agora mostra as quatro variantes; a Equipe de Caça também traz lhamas e alces",
+        "GDMbot: atalhos corrigidos (F10 para, F9 só inicia, F5 grava); o texto dizia que o app não acessa a internet, mas ele usa para ativar o Pro; link \"Minha conta\" que voltava ao topo da página"
       ]
     },
     "en": {
-      "added": [],
-      "changed": [],
+      "added": [
+        "Sidebar: a discreet \"Other wikis: 7 Days to Die\" shortcut under the site name",
+        "Invasion events: pick the map (Cloud Mist Forest or Shifting Sands) and the game mode; missing events added (Tribe Merchant, Plunderer King of the Region and the DLC Sand Bandit squads) plus the Africa and China regions; each event shows the chance per interval, the daily maximum and from which server day it appears, with a decorated tooltip on the bars"
+      ],
+      "changed": [
+        "Invasion events: times are now read from the game files (event manager of each mode); in Survival and PvP each event has the region window, and in Tribe, Warrior and Casual they can happen all day",
+        "GDMbot: buttons follow the site style (only the border lights up on hover)"
+      ],
       "fixed": [
-        "Update notes: a new version that has no changes yet no longer shows up empty on the home page"
+        "Update notes: a new version that has no changes yet no longer shows up empty on the home page",
+        "Invasion events: \"Dungeon Expedition\" and \"Shadow King\" were not game names (they are the dungeon Plunderer Expedition and the Plunderer King of the Region); the Plunderer Expedition had a single time and now shows its four variants; the Hunting Squad also brings llamas and moose",
+        "GDMbot: hotkeys fixed (F10 stops, F9 only starts, F5 records); the text said the app never uses the internet, but it does to activate Pro; \"My account\" link that jumped back to the top of the page"
       ]
     }
   },

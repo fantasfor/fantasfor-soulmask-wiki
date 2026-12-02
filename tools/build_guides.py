@@ -591,6 +591,58 @@ def build_squads():
     return out
 
 
+# eventos do mapa (BP_SpecialTriggerEventManager_C nas fases GamePlay3): um ator por modo de jogo
+EVENT_MAPS = {"main": "Maps/Level01/Level01_Hub/Level01_GamePlay3",
+              "dlc": "AdditionMap01/Maps/DLC_Level01/DLC_Level01_Hub/DLC_Level01_GamePlay3"}
+# id do evento -> chave do texto da página (events.desc.<chave>), conferida pelos geradores de cada evento
+EVENT_KEYS = {
+    "main": {101: "hunting", 102: "prospecting", 103: "advProspecting", 201: "plunderer", 202: "plundererAdv",
+             203: "plundererCamps", 204: "dungeon", 301: "transport", 302: "merchant", 1001: "king"},
+    "dlc": {101: "dlcHunting", 102: "dlcMining", 103: "dlcMining", 201: "sandHunting", 202: "sandExpedition",
+            203: "sandExpedition", 204: "sandExpedition", 205: "sandExpedition", 301: "transport", 302: "merchant"},
+}
+
+
+def build_event_triggers(loc):
+    """Esquadrões e mercadores de cada mapa e modo: janela por região (UTC), chance por hora, máximo por dia e
+    a partir de que dia do servidor. Modo sem EventCustomGameMode = Sobrevivência (padrão)."""
+    import os
+    from uasset import CONTENT_DIR
+    out = {}
+    for mid, rel in EVENT_MAPS.items():
+        path = os.path.join(CONTENT_DIR, *rel.split("/")) + ".umap"
+        if not os.path.isfile(path):
+            continue
+        pkg = Package(path, "/Game/" + rel)
+        modes = {}
+        for e in pkg.exports:
+            if "SpecialTriggerEventManager" not in (pkg.export_class(e) or ""):
+                continue
+            props, _ = pkg.read_export_props(e)
+            mode = _tail(props.get("EventCustomGameMode")) or "Default"
+            rows = []
+            for k, v in sorted((props.get("SpecailEventMap") or {}).items(), key=lambda kv: int(kv[0])):
+                eid = int(k)
+                times = {}
+                for reg, w in (v.get("TriggerTimerMap") or {}).items():
+                    lst = w.get("TriggerTimeList") or []
+                    if lst:
+                        times[_tail(reg)] = [round(lst[0]["TriggerStartTime"] / 3600, 2), round(lst[0]["TriggerEndTime"] / 3600, 2)]
+                all_day = all(b - a >= 24 for a, b in times.values()) if times else True
+                row = {"id": eid, "key": EVENT_KEYS.get(mid, {}).get(eid, "other"),
+                       "every": round((v.get("TriggerInterval") or 0) / 60), "pct": v.get("TriggerPercent"),
+                       "max": v.get("TriggetLimitNum"), "day": v.get("ServerOpenDay")}
+                nm = loc.get(v.get("EventDescribeText"))
+                if nm:
+                    row["name_pt"], row["name_en"] = nm["pt"], nm["en"]
+                if not all_day:
+                    row["times"] = {r: t for r, t in times.items() if r not in ("Test",)}
+                rows.append(row)
+            modes[mode] = rows
+        out[mid] = modes
+    return out
+
+
 def build_events(loc):
     c = Package.open("/Game/Blueprints/ZiYuanGuanLi/BP_ZiYuanGuanLiQi").cdo() or {}
     arena = {}
@@ -614,7 +666,8 @@ def build_events(loc):
         if nm:
             s["name_pt"], s["name_en"] = nm["pt"], nm["en"]
         settings.append(s)
-    return {"arena": arena, "pvp": pvp, "settings": settings, "squads": build_squads()}
+    return {"arena": arena, "pvp": pvp, "settings": settings, "squads": build_squads(),
+            "triggers": build_event_triggers(loc)}
 
 
 # ====================================================================== fontes de cada item (para Bancada e Cristais)
