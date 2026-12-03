@@ -2,44 +2,48 @@ import { initUI } from './ui.js';
 import { initGdmbotStore } from './gdmbot-store.js?v=1';
 import { t, pick, getLang, setLang, applyI18n, locale } from './i18n.js';
 import { loadData, esc, normalize } from './data.js';
-import { initItemsPage } from './pages/items.js';
-import { initTalentsPage } from './pages/talents.js';
-import { initFoodsPage } from './pages/foods.js';
-import { initArmorsPage } from './pages/armors.js';
-import { initWeaponsPage } from './pages/weapons.js';
-import { initRecipesPage } from './pages/recipes.js';
-import { initMasksPage } from './pages/masks.js';
-import { initCreaturesPage } from './pages/creatures.js';
-import { initTameablePage } from './pages/tameable.js';
-import { initAchievementsPage } from './pages/achievements.js';
-import { initHunterPage } from './pages/hunter.js';
-import { initMoodsPage } from './pages/moods.js';
-import { initTierListPage } from './pages/tierlist.js';
-import { initBuilderPage } from './pages/builder.js';
 import { initCloud, mountAccountWidget } from './cloud.js';
 import { trackPageView } from './analytics.js';
-import { initMapPage } from './pages/map.js';
-import { initFarmingPage } from './pages/farming.js';
-import { initReportPage } from './pages/report.js';
-import { initSupportPage } from './pages/support.js';
-import { initBossesPage } from './pages/bosses.js';
-import { initComfortPage } from './pages/comfort.js';
-import { initProficiencyPage } from './pages/proficiency.js';
-import { initMasteryPage } from './pages/mastery.js';
-import { initEventsPage } from './pages/events.js';
-import { initCommandsPage } from './pages/commands.js';
-import { initServersPage } from './pages/servers.js';
-import { initWorkbenchPage } from './pages/workbench.js';
-import { initAttributesPage } from './pages/attributes.js';
-import { initRedCrystalsPage } from './pages/red-crystals.js';
-import { initCalcPage } from './pages/calc.js';
-import { initCommunityPage } from './pages/community.js';
-import { initBuilderCommunity } from './pages/builder-community.js';
 import { initFavorites, initHomeFavGrid } from './favorites.js';
-import { initHomeServers } from './pages/home-servers.js';
-import { initHomeCommunity } from './pages/home-community.js';
+import { setupSiteSearch } from './site-search.js';
 
 // página -> função de inicialização (recebe o elemento raiz e os parâmetros da URL)
+// O código de cada página só é baixado quando ela é aberta (antes vinha tudo junto em toda página).
+const lazy = (file, fn) => (root, params) => import(`./pages/${file}.js`).then((m) => m[fn](root, params));
+const initItemsPage = lazy('items', 'initItemsPage');
+const initTalentsPage = lazy('talents', 'initTalentsPage');
+const initFoodsPage = lazy('foods', 'initFoodsPage');
+const initArmorsPage = lazy('armors', 'initArmorsPage');
+const initWeaponsPage = lazy('weapons', 'initWeaponsPage');
+const initRecipesPage = lazy('recipes', 'initRecipesPage');
+const initMasksPage = lazy('masks', 'initMasksPage');
+const initCreaturesPage = lazy('creatures', 'initCreaturesPage');
+const initTameablePage = lazy('tameable', 'initTameablePage');
+const initAchievementsPage = lazy('achievements', 'initAchievementsPage');
+const initHunterPage = lazy('hunter', 'initHunterPage');
+const initMoodsPage = lazy('moods', 'initMoodsPage');
+const initTierListPage = lazy('tierlist', 'initTierListPage');
+const initBuilderPage = lazy('builder', 'initBuilderPage');
+const initMapPage = lazy('map', 'initMapPage');
+const initFarmingPage = lazy('farming', 'initFarmingPage');
+const initReportPage = lazy('report', 'initReportPage');
+const initSupportPage = lazy('support', 'initSupportPage');
+const initBossesPage = lazy('bosses', 'initBossesPage');
+const initComfortPage = lazy('comfort', 'initComfortPage');
+const initProficiencyPage = lazy('proficiency', 'initProficiencyPage');
+const initMasteryPage = lazy('mastery', 'initMasteryPage');
+const initEventsPage = lazy('events', 'initEventsPage');
+const initCommandsPage = lazy('commands', 'initCommandsPage');
+const initServersPage = lazy('servers', 'initServersPage');
+const initWorkbenchPage = lazy('workbench', 'initWorkbenchPage');
+const initAttributesPage = lazy('attributes', 'initAttributesPage');
+const initRedCrystalsPage = lazy('red-crystals', 'initRedCrystalsPage');
+const initCalcPage = lazy('calc', 'initCalcPage');
+const initCommunityPage = lazy('community', 'initCommunityPage');
+const initBuilderCommunity = lazy('builder-community', 'initBuilderCommunity');
+const initHomeServers = lazy('home-servers', 'initHomeServers');
+const initHomeCommunity = lazy('home-community', 'initHomeCommunity');
+
 const PAGE_INIT = {
   itens: initItemsPage,
   talentos: initTalentsPage,
@@ -103,67 +107,14 @@ adoptLandingPage();
 // título feito para o Google (tools/build_seo.py) da página por onde a pessoa entrou: fica nela
 const SEO_TITLE = { page: currentPageName(), title: document.title };
 
-// ------------------------------------------------------------------ busca global
-const SEARCH_SOURCES = [
-  { file: 'items', kind: 'search.kind.item', page: 'itens', param: 'item' },
-  { file: 'talents', kind: 'search.kind.talent', page: 'talentos', param: 'q' },
-  { file: 'armor-sets', kind: 'search.kind.armor', page: 'armaduras', param: 'set' },
-  { file: 'creatures', kind: 'search.kind.creature', page: 'criaturas', param: 'q' }
-];
-let searchCatalog = null;
-
-async function buildSearchCatalog() {
-  const lists = await Promise.all(SEARCH_SOURCES.map((s) => loadData(s.file).catch(() => [])));
-  searchCatalog = lists.flatMap((list, i) => list.map((x) => ({
-    src: SEARCH_SOURCES[i],
-    item: x,
-    hay: normalize(`${x.name_pt || ''} ${x.name_en || ''}`)
-  })));
-}
-
+// ------------------------------------------------------------------ busca global (assets/js/site-search.js)
 function setupSidebarSearch() {
-  const input = document.querySelector('.sidebar-search');
-  const wrapper = document.querySelector('.sidebar-search-wrapper');
-  if (!input || !wrapper || wrapper.dataset.searchReady === 'true') return;
-  wrapper.dataset.searchReady = 'true';
-  const results = document.createElement('div');
-  results.className = 'sidebar-search-results';
-  results.hidden = true;
-  wrapper.appendChild(results);
-
-  const clear = () => { results.innerHTML = ''; results.hidden = true; };
-  async function render() {
-    const q = normalize(input.value.trim());
-    if (q.length < 2) { clear(); return; }
-    if (!searchCatalog) await buildSearchCatalog();
-    const starts = []; const contains = [];
-    for (const e of searchCatalog) {
-      const i = e.hay.indexOf(q);
-      if (i === 0) starts.push(e); else if (i > 0) contains.push(e);
-      if (starts.length >= 10) break;
-    }
-    const matches = starts.concat(contains).slice(0, 10);
-    results.innerHTML = matches.length
-      ? matches.map((m) => {
-        const value = m.src.param === 'q' ? pick(m.item, 'name') : m.item.id;
-        return `<button type="button" class="sidebar-search-result" data-page="${esc(m.src.page)}" data-param="${esc(m.src.param)}" data-value="${esc(value)}">
-          ${m.item.icon ? `<img src="${esc(m.item.icon)}" alt="" loading="lazy" />` : ''}
-          <strong>${esc(pick(m.item, 'name'))}</strong><span>${esc(t(m.src.kind))}</span></button>`;
-      }).join('')
-      : `<div class="sidebar-search-empty">${esc(t('site.noResults'))}</div>`;
-    results.hidden = false;
-  }
-  input.addEventListener('input', render);
-  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; clear(); } });
-  results.addEventListener('click', (e) => {
-    const r = e.target.closest('.sidebar-search-result');
-    if (!r) return;
-    input.value = '';
-    clear();
-    const target = `#${r.dataset.page}?${r.dataset.param}=${encodeURIComponent(r.dataset.value)}`;
-    if (location.hash === target) loadPageFromHash(); else location.hash = target;
+  setupSiteSearch((target) => {
+    const hash = `#${target}`;
+    if (location.hash === hash) loadPageFromHash(); else location.hash = hash;
+    // no celular a barra lateral cobre a página: fecha depois de escolher
+    document.body.classList.remove('sidebar-open');
   });
-  document.addEventListener('click', (e) => { if (!wrapper.contains(e.target)) clear(); });
 }
 
 // ------------------------------------------------------------------ menu em ordem alfabética (no idioma atual)

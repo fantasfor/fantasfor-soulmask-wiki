@@ -1,5 +1,6 @@
 import { t, tCount, pick } from '../i18n.js';
 import { loadData, esc, normalize, fmtNum, statList, iconImg, qualityClass, L, renderChunked, openItemModal, rarityIcon } from '../data.js';
+import { initCompare } from '../compare.js';
 
 export async function initWeaponsPage(root, params) {
   const search = root.querySelector('#db-search');
@@ -21,6 +22,9 @@ export async function initWeaponsPage(root, params) {
   if (params.get('type')) typeSel.value = params.get('type');
 
   const damage = (w) => (w.stats || []).find((s) => s.a === 'WuQiDamage')?.v || 0;
+  // modo comparar: botão "Comparar" em cada card e barra fixa embaixo (assets/js/compare.js)
+  const byId = new Map(weapons.map((w) => [w.id, w]));
+  const cmp = initCompare(root, { key: 'weapons', getItem: (id) => byId.get(id), meta });
 
   function card(w) {
     const type = meta.weaponTypes?.[w.wtype];
@@ -40,6 +44,7 @@ export async function initWeaponsPage(root, params) {
             ${w.durability ? `<span>${esc(t('common.durability'))} <strong>${esc(w.durability)}</strong></span>` : ''}
             ${w.weight != null ? `<span>${esc(t('common.weight'))} <strong>${esc(fmtNum(w.weight))}</strong></span>` : ''}
           </div>
+          ${cmp.toggleHtml(w.id)}
         </div>
       </button>`;
   }

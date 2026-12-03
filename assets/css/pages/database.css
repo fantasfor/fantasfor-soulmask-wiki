@@ -2665,3 +2665,11 @@ a.comfort-item-name:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* janela do item: botão Copiar link */
+.item-copy-link {
+  margin-top: 8px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  cursor: pointer;
+}

@@ -24,6 +24,12 @@ export async function initCreaturesPage(root, params) {
     return;
   }
   if (params.get('q')) search.value = params.get('q');
+  // link próprio de uma criatura (#criaturas?id=<id>, usado pela busca geral): mostra só ela
+  const linked = params.get('id') && creatures.find((c) => c.id === params.get('id'));
+  let onlyId = linked ? linked.id : null;
+  if (linked) search.value = pick(linked, 'name');
+  search.addEventListener('input', () => { onlyId = null; });
+  rankEl.addEventListener('change', () => { onlyId = null; });
 
   // "Ver no mapa": abre o Mapa interativo mostrando só onde a criatura nasce (Floresta primeiro, se estiver nos dois);
   // chefes e líderes (rank) vão direto ao ponto deles (at=x,y: enquadra e abre a janela)
@@ -102,7 +108,7 @@ export async function initCreaturesPage(root, params) {
   function render() {
     const q = normalize(search.value);
     const r = rankEl.value;
-    const list = creatures.filter((c) => (!r || (r === 'animal' ? !c.rank : c.rank === r))
+    const list = creatures.filter((c) => (!onlyId || c.id === onlyId) && (!r || (r === 'animal' ? !c.rank : c.rank === r))
       && (!q || normalize(`${FIELDS.concat(['name', 'desc']).map((f) => `${c[`${f}_pt`] || ''} ${c[`${f}_en`] || ''}`).join(' ')} ${dropText(c)} ${rankText(c)}`).includes(q)))
       .sort((a, b) => pick(a, 'name').localeCompare(pick(b, 'name')));
     count.textContent = tCount('creatures.count', list.length);

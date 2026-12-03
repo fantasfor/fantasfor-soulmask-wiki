@@ -338,6 +338,13 @@ def main() -> None:
     urls = '\n'.join(
         f'  <url><loc>{page_url(p)}</loc><lastmod>{lastmod(p)}</lastmod><priority>{PRIORITY.get(p, "0.6")}</priority></url>'
         for p in PAGES)
+    # páginas de entrada dos itens mais procurados (item/<id>.html; ver tools/build_item_pages.py)
+    from build_item_pages import build as build_item_pages
+    item_urls = build_item_pages(SITE_URL, SITE_NAME, GOOGLE_SITE_VERIFICATION)
+    items_mod = lastmod('itens')
+    urls += '\n' + '\n'.join(f'  <url><loc>{u}</loc><lastmod>{items_mod}</lastmod><priority>0.5</priority></url>'
+                             for u in item_urls)
+    print(f'Itens: {len(item_urls)} páginas de entrada em item/')
     (ROOT / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

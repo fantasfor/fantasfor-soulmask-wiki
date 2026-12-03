@@ -1,5 +1,6 @@
 import { t, pick } from '../i18n.js';
 import { loadData, loadIndex, esc, escLines, statList, statParts, attrName, isPct, fmtNum, iconImg, openItemModal } from '../data.js';
+import { initCompare } from '../compare.js';
 
 export const SLOTS = ['armor', 'gloves', 'pants', 'boots', 'necklace', 'ring'];
 const VARIANT_KEY = 'armors_variant';
@@ -74,6 +75,8 @@ export async function initArmorsPage(root, params) {
   }
   sets = [...sets, ...looseSets(pieces)];
   const byId = new Map(sets.map((s) => [String(s.id), s]));
+  // comparar peças: botão "Comparar" em cada peça e barra fixa embaixo (assets/js/compare.js)
+  const pieceCmp = initCompare(root, { key: 'armor-pieces', getItem: (id) => pieces.get(id), meta });
   let variant = 'advanced';
   try { variant = localStorage.getItem(VARIANT_KEY) === 'normal' ? 'normal' : 'advanced'; } catch (e) { /* ignora */ }
   let compare = false;
@@ -153,6 +156,7 @@ export async function initArmorsPage(root, params) {
         </button>
         ${statList(meta, p.stats)}
         ${randomHtml(p)}
+        ${pieceCmp.toggleHtml(p.id)}
       </li>`;
     }).join('')}</ul>`;
   }

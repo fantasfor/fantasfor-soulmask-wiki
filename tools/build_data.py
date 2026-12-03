@@ -884,6 +884,9 @@ def main():
     dump("fertilizers.json", fertilizers)
     dump("npc-quality.json", npc_quality)
     dump("tameable.json", tameable)
+    # os pontos de cada mapa vão em arquivo próprio (map-points-<main|dlc>.json): a página baixa só o do mapa aberto
+    for mid, mp in markers.get("maps", {}).items():
+        dump("map-points-%s.json" % mid, mp.pop("points", []))
     dump("map-markers.json", markers)
     dump("bosses.json", bosses)
     dump("leaders.json", leaders)
@@ -909,6 +912,9 @@ def main():
     # dados de cálculo do Builder e da página Base de cálculos (qualidade, herança, grupos de alimento, talentos)
     import builder_calc
     builder_calc.patch(DATA_DIR)
+    # compara com o retrato anterior e prepara o rascunho das notas de atualização (tools/snapshots/)
+    import compare_game_update
+    compare_game_update.main(DATA_DIR)
 
     log("resumo:", dict(STATS))
     log("pronto em %.0fs" % (time.time() - t0))
@@ -2997,6 +3003,8 @@ def build_world_map():
         img = img.convert("RGB")
         img.save(out, "WEBP", quality=78, method=4)
         img.resize((1024, 1024), 1).save(os.path.join(out_dir, fname + "-small.webp"), "WEBP", quality=80, method=4)
+        # tamanho médio: a página do mapa baixa 1024, 2048 ou 4096 px conforme o zoom (celular não baixa os 2 MB)
+        img.resize((2048, 2048), 1).save(os.path.join(out_dir, fname + "-2048.webp"), "WEBP", quality=78, method=6)
         log("mapa", mid, img.size)
 
 

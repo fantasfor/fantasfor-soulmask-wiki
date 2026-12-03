@@ -86,8 +86,27 @@ export async function initMapPage(root, params) {
     crs: L.CRS.Simple, minZoom: -1, maxZoom: 3, zoomSnap: 0.5, attributionControl: false, preferCanvas: true,
     maxBounds: [[-SIZE * 0.7, -SIZE * 0.7], [SIZE * 1.7, SIZE * 1.7]]
   });
-  L.imageOverlay(MAPS[mapId], bounds).addTo(map);
+  // desenho do mapa no tamanho que o zoom pede (1024, 2048 ou 4096 px; tools/build_data.py build_world_map):
+  // abre com o menor que fica nítido na tela e só troca por um maior ao aproximar (o de 4096 px tem 2 MB).
+  // A versão nova entra por cima só depois de baixada: o mapa nunca fica em branco.
+  const base = MAPS[mapId].replace('.webp', '');
+  const SIZES = [[1024, `${base}-small.webp`], [2048, `${base}-2048.webp`], [4096, MAPS[mapId]]];
+  let shown = 0; let overlay = null;
+  function pickImage() {
+    const need = SIZE * 2 ** map.getZoom() * (window.devicePixelRatio || 1);   // px de tela que o desenho ocupa
+    let idx = SIZES.findIndex(([px]) => px * 1.25 >= need);
+    if (idx < 0) idx = SIZES.length - 1;
+    if (overlay && idx <= shown) return;   // nunca troca por um menor (o maior já baixado continua valendo)
+    // a nova fica atrás da atual (e dos ícones) até terminar de baixar; aí a antiga sai
+    const old = overlay;
+    const next = L.imageOverlay(SIZES[idx][1], bounds).addTo(map).bringToBack();
+    next.once('load', () => { if (old) map.removeLayer(old); });
+    overlay = next;
+    shown = idx;
+  }
   map.fitBounds(bounds);
+  pickImage();
+  map.on('zoomend', pickImage);
 
   // marcadores antigos (sem "map") são do mapa base
   const onThisMap = (m) => (m.map || 'main') === mapId;

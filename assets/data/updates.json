@@ -4,10 +4,16 @@
     "date": "2026-11-28",
     "pt": {
       "added": [
+        "Modo comparar em Armas e Armaduras: botão \"Comparar\" em cada arma e em cada peça de armadura, barra fixa embaixo com os 2 itens escolhidos e janela lado a lado com os atributos em cada qualidade (Bom a Mítico), a diferença B − A e o melhor em verde e o pior em vermelho",
         "Barra lateral: atalho discreto \"Outras wikis: 7 Days to Die\", embaixo do nome do site",
-        "Eventos de invasão: escolha de mapa (Floresta de Névoa Nuvem ou Areias Errantes) e de modo de jogo; eventos que faltavam (Mercador da Tribo, Rei Saqueador da Região e os esquadrões dos Bandidos da Areia da DLC) e as regiões África e China; cada evento mostra a chance a cada intervalo, o máximo por dia e a partir de que dia do servidor aparece, com caixa de dica decorada nas barras"
+        "Busca geral na barra lateral: acha itens, receitas, máscaras, chefes e líderes, criaturas, talentos, conquistas, comandos e páginas, com os resultados agrupados por tipo e com ícone; aceita sem acento, palavras fora de ordem e pequenos erros de digitação, em PT e EN; clicar abre direto a página e o item certo (Enter abre o primeiro, setas navegam); o índice é pequeno e só baixa quando você começa a digitar",
+        "Link próprio: a janela de cada item tem o botão \"Copiar link\", que abre a página Itens com a janela do item já aberta; criaturas também têm endereço próprio",
+        "Google: páginas de entrada próprias para 491 itens mais procurados (armas, máscaras, armaduras boas, comidas, remédios, cristais vermelhos, ferramentas, minérios e processados), com nome, descrição, receita e botão para abrir na wiki, todas no sitemap",
+        "Eventos de invasão: escolha de mapa (Floresta de Névoa Nuvem ou Areias Errantes) e de modo de jogo; eventos que faltavam (Mercador da Tribo, Rei Saqueador da Região e os esquadrões dos Bandidos da Areia da DLC) e as regiões África e China; cada evento mostra a chance a cada intervalo, o máximo por dia e a partir de que dia do servidor aparece, com caixa de dica decorada nas barras",
+        "Botão \"Compartilhar\" nas builds e tier lists publicadas (janela de detalhe na página Comunidade, na aba Comunidade do Builder e na Tier List): copia uma mensagem pronta para o Discord com título, autor, classe e arma (na build) ou categoria (na tier list), as estrelas e o link direto; no celular abre o compartilhamento do sistema, e no PC o botão mostra \"Copiado!\""
       ],
       "changed": [
+        "Site mais rápido, principalmente no celular: cada página baixa só o próprio código (antes vinha o de todas); o Mapa interativo abre com o desenho em 1024 px e só baixa o de 2048 ou 4096 px ao aproximar, e baixa só os pontos do mapa aberto (Floresta ou Areias); aviso de \"Carregando\" enquanto os dados do mapa chegam. Mapa: de 3,4 MB para 1,2 MB baixados no celular; início, Itens e Builder de 22% a 32% menores",
         "Eventos de invasão: horários agora lidos dos arquivos do jogo (gerenciador de eventos de cada modo); em Sobrevivência e PvP cada evento tem a janela da região, e em Tribo, Guerreiro e Casual podem acontecer o dia todo",
         "GDMbot: botões no padrão do site (só a borda acende ao passar o mouse)"
       ],
@@ -19,10 +25,16 @@
     },
     "en": {
       "added": [
+        "Compare mode in Weapons and Armor: a \"Compare\" button on each weapon and each armor piece, a fixed bar at the bottom with the 2 chosen items and a side-by-side window with the attributes at each quality (Good to Mythic), the B − A difference, with the better value in green and the worse in red",
         "Sidebar: a discreet \"Other wikis: 7 Days to Die\" shortcut under the site name",
-        "Invasion events: pick the map (Cloud Mist Forest or Shifting Sands) and the game mode; missing events added (Tribe Merchant, Plunderer King of the Region and the DLC Sand Bandit squads) plus the Africa and China regions; each event shows the chance per interval, the daily maximum and from which server day it appears, with a decorated tooltip on the bars"
+        "Site-wide search in the sidebar: finds items, recipes, masks, bosses and leaders, creatures, talents, achievements, commands and pages, grouped by type with icons; works without accents, with words in any order and small typos, in PT and EN; clicking opens the right page and item (Enter opens the first, arrows move); the index is small and only downloads once you start typing",
+        "Own link: every item window has a \"Copy link\" button that opens the Items page with that item's window already open; creatures also have their own address",
+        "Google: dedicated landing pages for the 491 most searched items (weapons, masks, good armor, foods, medicines, red crystals, tools, ores and processed materials), with name, description, recipe and a button to open it in the wiki, all in the sitemap",
+        "Invasion events: pick the map (Cloud Mist Forest or Shifting Sands) and the game mode; missing events added (Tribe Merchant, Plunderer King of the Region and the DLC Sand Bandit squads) plus the Africa and China regions; each event shows the chance per interval, the daily maximum and from which server day it appears, with a decorated tooltip on the bars",
+        "\"Share\" button on published builds and tier lists (detail window on the Community page, the Build Maker Community tab and the Tier List): copies a ready-made Discord message with title, author, class and weapon (build) or category (tier list), the stars and the direct link; on mobile it opens the system share sheet, and on PC the button shows \"Copied!\""
       ],
       "changed": [
+        "Faster site, especially on mobile: each page downloads only its own code (before, every page brought all of it); the Interactive Map opens with the 1024 px drawing and only downloads the 2048 or 4096 px one when zooming in, and only downloads the points of the open map (Forest or Sands); a \"Loading\" notice while the map data arrives. Map: from 3.4 MB to 1.2 MB downloaded on mobile; Home, Items and Builder 22% to 32% smaller",
         "Invasion events: times are now read from the game files (event manager of each mode); in Survival and PvP each event has the region window, and in Tribe, Warrior and Casual they can happen all day",
         "GDMbot: buttons follow the site style (only the border lights up on hover)"
       ],

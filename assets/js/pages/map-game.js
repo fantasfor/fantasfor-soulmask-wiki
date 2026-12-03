@@ -94,13 +94,21 @@ export async function initGameLayers(L, map, root, mapId = 'main', startQuery = 
   const panel = root.querySelector('#map-layers');
   const visitEl = root.querySelector('#map-visits');
   const modeEl = root.querySelector('#map-mode');
-  let data; let creatures; let items; let bosses;
+  let data; let creatures; let items; let bosses; let mapPoints;
+  // aviso enquanto os dados do mapa chegam (no celular pode levar alguns segundos)
+  if (panel && !panel.childElementCount) panel.innerHTML = `<p class="map-hint map-loading">${esc(t('site.loading'))}</p>`;
+  const lootBox = root.querySelector('#map-loot');
+  if (lootBox && !lootBox.childElementCount) lootBox.innerHTML = `<p class="map-hint map-loading">${esc(t('site.loading'))}</p>`;
   try {
-    [data, creatures, items, bosses] = await Promise.all([
-      loadData('map-markers'), loadIndex('creatures'), loadIndex('items'), loadData('bosses').catch(() => [])
+    // os pontos de cada mapa ficam em arquivo próprio: baixa só os do mapa aberto
+    const pointsId = mapId === 'dlc' ? 'dlc' : 'main';
+    [data, mapPoints, creatures, items, bosses] = await Promise.all([
+      loadData('map-markers'), loadData(`map-points-${pointsId}`), loadIndex('creatures'), loadIndex('items'), loadData('bosses').catch(() => [])
     ]);
+    if (data.maps?.[pointsId] && !data.maps[pointsId].points) data.maps[pointsId].points = mapPoints;
   } catch (e) {
     panel.innerHTML = `<p class="map-hint">${esc(t('common.errorLoading', { msg: e.message }))}</p>`;
+    if (lootBox) lootBox.innerHTML = '';
     return;
   }
   const m = data.maps[mapId] || data.maps.main;

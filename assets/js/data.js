@@ -158,6 +158,15 @@ function ensureModal() {
   const close = () => { modalEl.hidden = true; };
   modalEl.addEventListener('click', (e) => {
     if (e.target === modalEl || e.target.closest('.item-modal-close')) close();
+    // "Copiar link": endereço próprio do item (abre a página Itens com a janela dele aberta)
+    const copy = e.target.closest('[data-copy-item]');
+    if (copy) {
+      const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}#itens?item=${encodeURIComponent(copy.dataset.copyItem)}`;
+      const done = () => { copy.textContent = t('common.linkCopied'); setTimeout(() => { copy.textContent = t('common.copyLink'); }, 1800); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, () => window.prompt(t('common.copyLink'), url));
+      else window.prompt(t('common.copyLink'), url);
+      return;
+    }
     const link = e.target.closest('[data-item-link]');
     if (link) {
       e.preventDefault();
@@ -310,6 +319,7 @@ export async function openItemModal(id) {
         <h2 id="itemModalTitle">${esc(pick(it, 'name'))}</h2>
         <span class="item-modal-cat">${esc(categoryLabel(meta, it.cat))}</span>
         <div class="item-modal-facts">${facts}</div>
+        <button type="button" class="db-map-btn item-copy-link" data-copy-item="${esc(it.id)}">${esc(t('common.copyLink'))}</button>
       </div>
     </header>
     ${pick(it, 'desc') ? `<p class="item-modal-desc">${escLines(pick(it, 'desc'))}</p>` : ''}

@@ -10,6 +10,7 @@ import { summarize, starsDisplay } from '../ratings.js';
 import { reviewsHtml, bindReviews, cardStats, score, docTime, dateLine } from '../social.js';
 import { favButton, bindFavButtons } from '../favorites.js';
 import { bindInfoTip, hideInfoTip } from '../info-tip.js';
+import { shareButton, starsText } from '../share.js';
 import { compact, toBase64Url, fromBase64Url } from './builder.js';
 
 const DRAFT_KEY = 'soulmask_builder_draft_v3'; // build aberta no editor (gravada pelo builder.js)
@@ -92,6 +93,21 @@ export function buildPreview(cat, code, { full = false } = {}) {
     ${block(t('builder.masteryTitle'), mastery.map((s) => square('mastery', s, s.idx)))}
     ${block(t('bc.foods'), foods.map((f) => square('food', f, f.id)))}
   </div>`;
+}
+
+// mensagem do botão "Compartilhar" (Discord): título, autor, classe, arma principal, estrelas e link da build
+export function buildShare(cat, d) {
+  const b = decodeBuild(d.code);
+  const cls = L(cat.meta.classes?.[d.cls || b.c]) || '';
+  const weapon = (Array.isArray(b.w) ? b.w : []).map((id) => cat.weapons.get(String(id))).find(Boolean);
+  return {
+    title: d.title,
+    lines: [
+      [t('share.by', { n: d.author || t('account.anonymous') }), cls, weapon ? pick(weapon, 'name') : ''].filter(Boolean).join(' · '),
+      starsText(d.ratings)
+    ],
+    url: `${location.origin}${location.pathname}#builder-maker?aba=comunidade&build=${encodeURIComponent(d.id)}`
+  };
 }
 
 // conteúdo da caixa de dica para os quadrados da build (data-tip="tipo:id")
@@ -323,6 +339,7 @@ export async function initBuilderCommunity(root, params) {
       ${buildPreview(cat, d.code, { full: true })}
       <div class="tier-viewer-actions">
         <a class="tier-btn primary bc-open" href="#builder-maker?b=${esc(d.code)}">${esc(t('bc.open'))}</a>
+        <button type="button" class="tier-btn" data-act="share">${esc(t('share.button'))}</button>
         <button type="button" class="tier-btn" data-act="link">${esc(t('social.copyLink'))}</button>
         ${favButton(`post:builds/${d.id}`)}
         ${own ? `<button type="button" class="tier-btn" data-act="update">${esc(t('bc.updateFromEditor'))}</button>
@@ -413,6 +430,7 @@ export async function initBuilderCommunity(root, params) {
     const d = openDoc;
     if (!act || !d) return;
     const st = viewer.querySelector('[data-act-status]');
+    if (act === 'share') { shareButton(btn, buildShare(cat, d)); return; }
     if (act === 'link') {
       const url = `${location.origin}${location.pathname}#builder-maker?aba=comunidade&build=${encodeURIComponent(d.id)}`;
       try { await navigator.clipboard.writeText(url); } catch (err) { window.prompt('URL', url); }

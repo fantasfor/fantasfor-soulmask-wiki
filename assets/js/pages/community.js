@@ -8,9 +8,10 @@ import { loadFirebase, onUser, getUser } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
 import { reviewsHtml, bindReviews, cardStats, commentCount, score, docTime, dateLine } from '../social.js';
 import { favButton, bindFavButtons, getFavs, favPages, pageIcon, pageLabel } from '../favorites.js';
-import { buildPreview, loadBuildCatalog, buildTipResolver } from './builder-community.js';
+import { buildPreview, loadBuildCatalog, buildTipResolver, buildShare } from './builder-community.js';
 import { bindInfoTip, hideInfoTip } from '../info-tip.js';
-import { loadTierCatalog, tierCardHtml, tierViewerHtml, tierLink } from '../tier-shared.js';
+import { loadTierCatalog, tierCardHtml, tierViewerHtml, tierLink, tierShare } from '../tier-shared.js';
+import { shareButton } from '../share.js';
 
 const TIER_CAT = { armadura: 'tier.armor', arma: 'tier.weapon', mascaras: 'tier.masks', talentos: 'tier.talents' };
 const ACTIVE_DAYS = 60; // mesmo prazo da página de servidores
@@ -184,6 +185,7 @@ export async function initCommunityPage(root, params) {
       ${tierBoard}
       <div class="tier-viewer-actions">
         <a class="tier-btn primary" href="${esc(it.link)}" data-follow>${esc(t(it.openLabel))}</a>
+        ${it.type === 'build' && cat ? `<button type="button" class="tier-btn" data-act="share">${esc(t('share.button'))}</button>` : ''}
         ${favButton(it.favId)}
         <button type="button" class="tier-btn" data-act="link">${esc(t('social.copyLink'))}</button>
       </div>
@@ -220,6 +222,7 @@ export async function initCommunityPage(root, params) {
       const act = e.target.closest('[data-act]')?.dataset.act;
       const d = open.doc;
       if (act === 'copy') { hideInfoTip(); location.hash = `#tier-list?editar=${encodeURIComponent(d.id)}`; return; }
+      if (act === 'share') { shareButton(e.target.closest('[data-act]'), tierShare(d)); return; }
       if (act === 'link') {
         const url = tierLink(d);
         try { await navigator.clipboard.writeText(url); } catch (err) { window.prompt('URL', url); }
@@ -237,6 +240,8 @@ export async function initCommunityPage(root, params) {
       }
       return;
     }
+    const shareBtn = e.target.closest('[data-act="share"]');
+    if (shareBtn && open?.type === 'build' && cat) { shareButton(shareBtn, buildShare(cat, open.doc)); return; }
     const btn = e.target.closest('[data-act="link"]');
     if (btn && open) {
       const url = `${location.origin}${location.pathname}#comunidade?abrir=${encodeURIComponent(open.favId)}`;

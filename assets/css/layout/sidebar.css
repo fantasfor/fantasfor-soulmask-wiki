@@ -317,6 +317,30 @@ a.sidebar-brand-text:focus-visible .site-name {
 .sidebar-search-empty {
   padding: 12px 10px;
 }
+/* busca geral: resultados agrupados por tipo */
+.sidebar-search-results {
+  max-height: min(70vh, 520px);
+}
+.ss-group-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 10px 4px;
+  background: #191a1a;
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ss-ico {
+  grid-row: span 2;
+  width: 10px;
+  height: 10px;
+  margin: 0 9px;
+  border: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+}
 
 .sidebar-search:focus {
   outline: none;

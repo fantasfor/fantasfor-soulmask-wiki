@@ -9,7 +9,6 @@
 import { t, pick, locale } from '../i18n.js';
 import { esc, loadIndex, loadData, L } from '../data.js';
 import { loadFirebase } from '../cloud.js';
-import { decodeBuild } from './builder-community.js';
 import { docTime } from '../social.js';
 import { summarize, starsDisplay } from '../ratings.js';
 
@@ -94,7 +93,9 @@ async function loadBuilds() {
   const list = shuffle(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
   if (!list.length) return [];
   // só o necessário para o card: nomes das classes e das armas (sem talentos, que são pesados)
-  const [meta, weapons] = await Promise.all([loadData('meta').catch(() => ({})), loadIndex('weapons').catch(() => new Map())]);
+  // o código do Builder só é baixado aqui, quando há builds para mostrar (a home abre sem ele)
+  const [meta, weapons, { decodeBuild }] = await Promise.all([loadData('meta').catch(() => ({})), loadIndex('weapons').catch(() => new Map()),
+    import('./builder-community.js')]);
   return list.map((d) => {
     const b = decodeBuild(d.code);
     const w = (Array.isArray(b.w) ? b.w : []).map((id) => weapons.get(String(id))).find(Boolean);

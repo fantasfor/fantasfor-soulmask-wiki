@@ -6,6 +6,7 @@ import { loadData, esc, escLines, normalize, L } from './data.js';
 import { summarize, starsDisplay } from './ratings.js';
 import { reviewsHtml, cardStats, dateLine } from './social.js';
 import { favButton } from './favorites.js';
+import { starsText } from './share.js';
 
 export const RANKS = [
   { name: 'A', color: '#e5c85c' },
@@ -143,6 +144,7 @@ export function tierViewerHtml(tc, doc, { own = false, titleId = 'tier-viewer-ti
       <div class="tier-list-board tier-viewer-board">${tierFullBoard(tc, doc)}</div>
       <div class="tier-viewer-actions">
         <button type="button" class="tier-btn" data-act="copy">${esc(t('tier.copyToMine'))}</button>
+        <button type="button" class="tier-btn" data-act="share">${esc(t('share.button'))}</button>
         <button type="button" class="tier-btn" data-act="link">${esc(t('social.copyLink'))}</button>
         ${favButton(`post:tierlists/${doc.id}`)}
         ${own ? `<button type="button" class="tier-btn danger" data-act="delete">${esc(t('tier.delete'))}</button>` : ''}
@@ -152,3 +154,15 @@ export function tierViewerHtml(tc, doc, { own = false, titleId = 'tier-viewer-ti
 
 // link "Copiar link" da lista (abre a janela dela na aba Comunidade da Tier List)
 export const tierLink = (doc) => `${location.origin}${location.pathname}#tier-list?lista=${encodeURIComponent(doc.id)}`;
+
+// mensagem do botão "Compartilhar" (Discord): título, categoria, autor, estrelas e link da lista
+export function tierShare(doc) {
+  return {
+    title: doc.title,
+    lines: [
+      `${t('share.tierOf', { cat: t(CATEGORY_LABEL[doc.category] || 'tier.title') })} · ${t('share.by', { n: doc.author || t('account.anonymous') })}`,
+      starsText(doc.ratings)
+    ],
+    url: tierLink(doc)
+  };
+}

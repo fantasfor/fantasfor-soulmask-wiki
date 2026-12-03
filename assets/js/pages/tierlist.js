@@ -7,8 +7,9 @@ import { bindFavButtons } from '../favorites.js';
 import { bindInfoTip, hideInfoTip } from '../info-tip.js';
 // card, janela de detalhe e catálogos: os mesmos da página Comunidade (tier-shared.js)
 import {
-  RANKS, RANK_NAMES, CATEGORY_LABEL, loadTierCatalog, tierTile, rankHead, tierCardHtml, tierViewerHtml, tierLink
+  RANKS, RANK_NAMES, CATEGORY_LABEL, loadTierCatalog, tierTile, rankHead, tierCardHtml, tierViewerHtml, tierLink, tierShare
 } from '../tier-shared.js';
+import { shareButton } from '../share.js';
 
 const KEYS = {
   lists: 'soulmask-tier-lists',
@@ -306,6 +307,7 @@ export async function initTierListPage(root, params) {
   viewer.addEventListener('click', async (e) => {
     if (e.target === viewer || e.target.closest('[data-close]')) { openDoc = null; hideInfoTip(); renderViewer(); return; }
     const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'share' && openDoc) { shareButton(e.target.closest('[data-act]'), tierShare(openDoc)); return; }
     if (act === 'link' && openDoc) {
       const url = tierLink(openDoc);
       try { await navigator.clipboard.writeText(url); } catch (err) { window.prompt('URL', url); }
