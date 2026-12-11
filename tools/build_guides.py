@@ -153,7 +153,8 @@ def build_fertilizers(items, cdo_cache, loc, crops):
 
 def build_tameable(loc, items, creatures, markers, cdo_cache):
     """Animais domesticáveis (assets/data/tameable.json, página Animais). Regra (pedida pelo usuário):
-      - só entra quem é capturado por arapuca (BT_DongWuTuJian.XianJingList com BP_XianJing_BuZhuo_*);
+      - entra quem é capturado por arapuca (BT_DongWuTuJian.XianJingList com BP_XianJing_BuZhuo_*) e também
+        a montaria/criação domesticável sem arapuca (ex.: avestruz e flamingo, que saem de ovo; texto em "how");
       - montaria = a sela do animal (QiChengDaoJuClass) existe como item do jogo;
       - animal de criação = existe um item que constrói o cercado dele (JianZhuClasses -> BP_SiYangJuan_*);
       - quem a arapuca captura mas não é montaria nem de criação entra como "other" (outros capturáveis).
@@ -224,20 +225,27 @@ def build_tameable(loc, items, creatures, markers, cdo_cache):
         # versões elite/chefe ficam de fora (a ficha é da versão comum)
         if not c or not cls or c.get("base") or re.search(r"_(JY|JingYing|Elite|Boss)$", cid):
             continue
-        # captura: só arapucas (BP_XianJing_BuZhuo_*)
+        # captura: arapucas (BP_XianJing_BuZhuo_*)
         trap_paths = [tp for tp in tj[cid].get("XianJingList") or [] if "BP_XianJing_BuZhuo_" in tp]
-        if not trap_paths:
-            continue
         pk = Package.open(cls)
         cdo = (pk.cdo() if pk else None) or {}
         saddle = iname(cdo.get("QiChengDaoJuClass"))
         if saddle and not items[saddle].get("recipes"):
             saddle = None       # sela que não se fabrica não conta
         pen = pens.get(cls)
+        # sem arapuca só entra montaria/criação domesticável por outro jeito (ex.: avestruz, chocando o ovo);
+        # o jeito vem do texto oficial da enciclopédia (BuZhuoXinXi)
+        hatch = None
+        if not trap_paths:
+            if not ((saddle or pen) and cdo.get("bCanBuZhuo")):
+                continue
+            hatch = loc.get(tj[cid].get("BuZhuoXinXi"))
         # capturado por arapuca, mas sem sela nem cercado: "outros capturáveis"
         a = {"id": cid, "cats": [k for k, v in (("mount", saddle), ("farm", pen)) if v] or ["other"]}
         if saddle:
             a["saddle"] = saddle
+        if hatch:
+            a["how_pt"], a["how_en"] = hatch["pt"], hatch["en"]
         # None = o Blueprint não diz (a página mostra "não confirmado")
         for key, field in (("tame", "bCanBuZhuo"), ("fight", "bCanChuZhan")):
             if cdo.get(field) is not None:

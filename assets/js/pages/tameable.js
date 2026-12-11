@@ -204,7 +204,9 @@ export async function initTameablePage(root, params) {
         <section class="tame-block">
           <h3>${icon('trap')}${esc(t('tame.howTo'))}</h3>
           <div class="tame-gear">
-            <div><span>${esc(t('tame.trap'))}</span>${(a.traps || []).map((tr) => (tr.item && items.has(tr.item) ? chip(tr.item, '') : `<em>${esc(L(tr))}</em>`)).join('') || (capture ? esc(capture) : unconfirmed)}</div>
+            ${a.traps?.length || !pick(a, 'how')
+    ? `<div><span>${esc(t('tame.trap'))}</span>${(a.traps || []).map((tr) => (tr.item && items.has(tr.item) ? chip(tr.item, '') : `<em>${esc(L(tr))}</em>`)).join('') || (capture ? esc(capture) : unconfirmed)}</div>`
+    : `<div><span>${esc(t('tame.hatch'))}</span>${esc(pick(a, 'how'))}</div>`}
             ${a.saddle ? `<div><span>${esc(t('tame.saddle'))}</span>${chip(a.saddle, '') || unconfirmed}</div>` : ''}
             ${a.pen?.item ? `<div><span>${esc(t('tame.pen'))}</span>${chip(a.pen.item, '') || esc(pick(a.pen, 'name'))}</div>` : ''}
           </div>

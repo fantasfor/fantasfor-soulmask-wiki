@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.0.7",
+    "date": "2026-12-11",
+    "pt": {
+      "added": [
+        "Domesticáveis e montarias: entraram o Avestruz e o Flamingo (DLC), as montarias que saem de ovo e não de arapuca, com foto, status da montaria (velocidades), alimentação, sela e como conseguir (chocar o ovo)"
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    "en": {
+      "added": [
+        "Tameables & Mounts: added the Ostrich and the Flamingo (DLC), the mounts that hatch from eggs instead of being trapped, with photo, mount stats (speeds), feeding, saddle and how to get them (hatch the egg)"
+      ],
+      "changed": [],
+      "fixed": []
+    }
+  },
+  {
     "version": "1.0.6",
     "date": "2026-11-28",
     "pt": {
