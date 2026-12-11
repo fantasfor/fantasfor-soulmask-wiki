@@ -151,6 +151,26 @@ def build_fertilizers(items, cdo_cache, loc, crops):
     return sorted(out, key=lambda f: (len(f["types"]), min(int(k) for k in f["types"])))
 
 
+# Categoria de cada animal na página, conforme a lista do usuário (2026-12-11); vale sobre a regra automática
+# e inclui animais que a regra não acharia (ex.: tartaruga e gavião-real, que saem de ovo e não têm cercado)
+USER_TAME_CATS = {
+    # criação
+    "BP_DongWu_HuoJi": "farm", "BP_DongWu_QiuYuXi": "farm", "BP_Monster_Chicken": "farm", "BP_DongWu_ShuiTun": "farm",
+    "BP_Monster_Hippopotamus": "farm", "BP_DongWu_YeNiu": "farm", "BP_Monster_SangaCattle": "farm",
+    "BP_DongWu_XiangGui": "farm", "BP_DongWu_JiaoDiao": "farm", "BP_Monster_Flamingo": "farm",
+    # outros
+    "BP_DongWu_YingWu": "other", "BP_DongWu_HouZi": "other", "BP_Monster_Cat": "other",
+    # montaria
+    "BP_DongWu_YangTuo": "mount", "BP_DongWu_DaYangTuo": "mount", "BP_DongWu_BaoZi": "mount", "BP_DongWu_XueBao": "mount",
+    "BP_DongWu_YeZhu": "mount", "BP_Monster_Dromedary": "mount", "BP_Monster_Ass": "mount", "BP_DongWu_DaXiang": "mount",
+    "BP_DongWu_TuoLu": "mount", "BP_Monster_Rhinoceros": "mount", "BP_DongWu_TuoNiao": "mount",
+}
+
+
+# nome corrigido na página (a tradução do jogo chama a galinha da DLC de "Peru", igual ao peru do mapa principal)
+TAME_NAME_FIX = {"BP_Monster_Chicken": {"pt": "Galinha", "en": "Chicken"}}
+
+
 def build_tameable(loc, items, creatures, markers, cdo_cache):
     """Animais domesticáveis (assets/data/tameable.json, página Animais). Regra (pedida pelo usuário):
       - entra quem é capturado por arapuca (BT_DongWuTuJian.XianJingList com BP_XianJing_BuZhuo_*) e também
@@ -237,11 +257,17 @@ def build_tameable(loc, items, creatures, markers, cdo_cache):
         # o jeito vem do texto oficial da enciclopédia (BuZhuoXinXi)
         hatch = None
         if not trap_paths:
-            if not ((saddle or pen) and cdo.get("bCanBuZhuo")):
+            if not (((saddle or pen) and cdo.get("bCanBuZhuo")) or cid in USER_TAME_CATS):
                 continue
             hatch = loc.get(tj[cid].get("BuZhuoXinXi"))
         # capturado por arapuca, mas sem sela nem cercado: "outros capturáveis"
         a = {"id": cid, "cats": [k for k, v in (("mount", saddle), ("farm", pen)) if v] or ["other"]}
+        if cid in TAME_NAME_FIX:
+            a["name_pt"], a["name_en"] = TAME_NAME_FIX[cid]["pt"], TAME_NAME_FIX[cid]["en"]
+        if cid in USER_TAME_CATS:
+            a["cats"] = [USER_TAME_CATS[cid]]
+            if a["cats"] != ["mount"]:
+                saddle = None   # na lista do usuário não é montaria: a página não mostra sela
         if saddle:
             a["saddle"] = saddle
         if hatch:

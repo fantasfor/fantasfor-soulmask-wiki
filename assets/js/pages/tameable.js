@@ -65,7 +65,11 @@ export async function initTameablePage(root, params) {
     return;
   }
   // junta a ficha de domesticação com o banco de criaturas (só os que existem nos dois)
-  const animals = list.map((a) => ({ ...a, c: creatures.get(a.id) })).filter((a) => a.c);
+  // nome corrigido na ficha (ex.: Galinha, que o jogo traduz como "Peru") vale sobre o do banco de criaturas
+  const animals = list.map((a) => {
+    const c = creatures.get(a.id);
+    return { ...a, c: c && a.name_pt ? { ...c, name_pt: a.name_pt, name_en: a.name_en || c.name_en } : c };
+  }).filter((a) => a.c);
   if (params.get('q')) search.value = params.get('q');
   let cat = ['mount', 'farm', 'other'].includes(params.get('cat')) ? params.get('cat') : '';
   // mapa escolhido nos botões ('' = os dois mapas)
