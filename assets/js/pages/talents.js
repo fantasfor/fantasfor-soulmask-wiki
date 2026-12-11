@@ -7,10 +7,16 @@ import { summarize, starsDisplay, starsInput } from '../ratings.js';
 let ratingsCache = null;
 async function loadRatings() {
   if (!ratingsCache) {
-    ratingsCache = loadFirebase().then(async (fb) => {
-      const snap = await fb.store.getDocs(fb.store.collection(fb.db, 'talentRatings'));
+    ratingsCache = Promise.all([loadFirebase(), loadData('talents')]).then(async ([fb, list]) => {
+      // lê só os documentos dos talentos que existem no site (de 30 em 30, limite do "in"),
+      // e não a coleção inteira: documentos inventados por alguém nunca são baixados
+      const { collection, query, where, documentId, getDocs } = fb.store;
+      const ids = [...new Set((list || []).map((x) => String(x.id)).filter((id) => /^[0-9]{6}$/.test(id)))];
       const map = new Map();
-      snap.forEach((d) => map.set(d.id, d.data().ratings || {}));
+      const parts = [];
+      for (let i = 0; i < ids.length; i += 30) parts.push(ids.slice(i, i + 30));
+      const snaps = await Promise.all(parts.map((p) => getDocs(query(collection(fb.db, 'talentRatings'), where(documentId(), 'in', p)))));
+      snaps.forEach((snap) => snap.forEach((d) => map.set(d.id, d.data().ratings || {})));
       return map;
     }).catch((e) => { console.warn('talentRatings', e); ratingsCache = null; return new Map(); });
   }

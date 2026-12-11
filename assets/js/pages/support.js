@@ -139,7 +139,7 @@ export async function initSupportPage(root, params) {
     const fb = await loadFirebase();
     const { collection, query, orderBy, limit, getDocs } = fb.store;
     const snap = await getDocs(query(collection(fb.db, 'supporters'), orderBy('createdAt', 'desc'), limit(60)));
-    const rows = snap.docs.map((d) => d.data());
+    const rows = snap.docs.map((d) => d.data()).filter((s) => s.hidden !== true); // hidden: escondido à mão no console
     list.innerHTML = rows.length ? rows.map((s) => `
       <li><strong>${esc(s.name || t('support.anon'))}</strong>${s.message ? `<span>“${esc(s.message)}”</span>` : ''}</li>`).join('')
       : `<li class="support-note">${esc(t('support.first'))}</li>`;

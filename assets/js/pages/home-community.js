@@ -132,9 +132,10 @@ async function loadSupporters() {
   const { collection, query, orderBy, limit, getDocs } = fb.store;
   const snap = await getDocs(query(collection(fb.db, 'supporters'), orderBy('createdAt', 'desc'), limit(200)));
   // lê SÓ estes três campos de cada documento; o resto é ignorado
-  const list = snap.docs.map((doc) => ({ name: doc.get('name'), message: doc.get('message'), show: doc.get('show') }))
-    // só quem aceitou aparecer (quem não aceitou é gravado como "Anônimo", sem mensagem)
-    .filter((s) => s.show !== false && typeof s.name === 'string' && s.name.trim() && !/^an[oô]nimo$/i.test(s.name.trim()))
+  const list = snap.docs.map((doc) => ({ name: doc.get('name'), message: doc.get('message'), show: doc.get('show'), hidden: doc.get('hidden') }))
+    // só quem aceitou aparecer (quem não aceitou é gravado como "Anônimo", sem mensagem);
+    // hidden = true (posto à mão no Console do Firebase) esconde uma mensagem imprópria
+    .filter((s) => s.hidden !== true && s.show !== false && typeof s.name === 'string' && s.name.trim() && !/^an[oô]nimo$/i.test(s.name.trim()))
     .map((s) => ({ name: s.name.trim().slice(0, 60), message: typeof s.message === 'string' ? s.message.trim().slice(0, 300) : '' }));
   return shuffle(list);
 }

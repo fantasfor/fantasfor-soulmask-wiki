@@ -5,7 +5,7 @@
 // Não mexe no editor, nas builds salvas nem na exportação para o GDMbot (builder.js).
 import { t, pick } from '../i18n.js';
 import { loadData, loadIndex, esc, escLines, normalize, L } from '../data.js';
-import { loadFirebase, getUser, onUser, requireUser, publicName } from '../cloud.js';
+import { loadFirebase, getUser, onUser, requireUser, publicName, publicPhoto, freeSlotId } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
 import { reviewsHtml, bindReviews, cardStats, score, docTime, dateLine } from '../social.js';
 import { favButton, bindFavButtons } from '../favorites.js';
@@ -402,9 +402,11 @@ export async function initBuilderCommunity(root, params) {
         say(t('bc.republished'));
       } else {
         if (loaded && docs.filter((d) => d.uid === u.uid).length >= MAX_PER_USER) { say(t('bc.maxReached', { n: MAX_PER_USER })); return false; }
-        const id = `${u.uid}_${Date.now()}`;
+        // id com vaga (uid_1 a uid_20): as regras do banco limitam quantas builds cada conta publica
+        const id = await freeSlotId('builds', u.uid, MAX_PER_USER);
+        if (!id) { say(t('bc.maxReached', { n: MAX_PER_USER })); return false; }
         await setDoc(doc(fb.db, 'builds', id), {
-          uid: u.uid, author: publicName(u), photo: (u.photoURL || '').slice(0, 500), title, note, cls, code,
+          uid: u.uid, author: publicName(u), photo: publicPhoto(u), title, note, cls, code,
           ratings: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
         });
         setPub(b.id, id);

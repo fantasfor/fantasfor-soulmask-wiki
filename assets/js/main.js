@@ -247,8 +247,12 @@ document.body.addEventListener('click', (ev) => {
 // títulos de feeds externos às vezes trazem emoji (ex.: "🔴 AO VIVO"): o site não usa emoji
 const stripEmoji = (s) => String(s || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s{2,}/g, ' ').trim();
 
+// os feeds passam por serviços de terceiros (rss2json, allorigins, codetabs): link e imagem só se forem https://
+// (um "javascript:..." vindo de um proxy invadido rodaria código no site ao clicar)
+const httpsOnly = (u) => (/^https:\/\/[^\s<>"']+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
+
 function createFeedItem(item) {
-  item = { ...item, title: stripEmoji(item.title) };
+  item = { ...item, title: stripEmoji(item.title), thumbnail: httpsOnly(item.thumbnail), url: httpsOnly(item.url) || 'https://store.steampowered.com/app/2646460/' };
   const li = document.createElement('li');
   li.className = 'home-feed-item';
   li.innerHTML = `

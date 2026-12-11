@@ -86,8 +86,26 @@ export async function logout() {
 }
 
 // nome público curto (usado nas tier lists e avaliações)
+// As regras do banco conferem: tem de ser o nome do login (ou o começo do e-mail), até 60 letras.
 export function publicName(u = user) {
   return (u?.displayName || (u?.email || '').split('@')[0] || t('account.anonymous')).slice(0, 60);
+}
+
+// foto pública: só a do login Google (as regras conferem); se for longa demais, vai sem foto
+export function publicPhoto(u = user) {
+  const p = u?.photoURL || '';
+  return p.length <= 500 && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(p) ? p : '';
+}
+
+// Próximo id livre "uid_<vaga>" (as regras limitam as vagas: builds 1-20, servidores 1-5).
+// Devolve '' se todas as vagas estiverem ocupadas.
+export async function freeSlotId(coll, uid, max) {
+  const fb = await loadFirebase();
+  const { collection, query, where, getDocs } = fb.store;
+  const snap = await getDocs(query(collection(fb.db, coll), where('uid', '==', uid)));
+  const used = new Set(snap.docs.map((d) => d.id));
+  for (let i = 1; i <= max; i += 1) if (!used.has(`${uid}_${i}`)) return `${uid}_${i}`;
+  return '';
 }
 
 // ------------------------------------------------------------------ sincronização

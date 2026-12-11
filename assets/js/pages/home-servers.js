@@ -19,9 +19,18 @@ const lastCheck = (d) => ((d.updatedAt?.seconds || d.createdAt?.seconds || 0) * 
 async function communityServers() {
   try {
     const fb = await loadFirebase();
-    const snap = await fb.store.getDocs(fb.store.collection(fb.db, 'servers'));
+    // leitura limitada (proteção contra cadastro em massa): os 100 confirmados há menos tempo
+    // e os 20 com mais apoio (destaque pago), mesmo que tenham sido confirmados antes
+    const { collection, query, where, orderBy, limit, getDocs } = fb.store;
+    const coll = collection(fb.db, 'servers');
+    const [recent, boosted] = await Promise.all([
+      getDocs(query(coll, orderBy('updatedAt', 'desc'), limit(100))),
+      getDocs(query(coll, where('boost', '>', 0), orderBy('boost', 'desc'), limit(20))).catch(() => null)
+    ]);
+    const byId = new Map();
+    [...recent.docs, ...(boosted ? boosted.docs : [])].forEach((d) => byId.set(d.id, { id: d.id, ...d.data() }));
     const since = Date.now() - ACTIVE_DAYS * 24 * 3600 * 1000;
-    return snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((d) => lastCheck(d) > since);
+    return [...byId.values()].filter((d) => lastCheck(d) > since);
   } catch (e) {
     console.warn('home servers', e);
     return [];

@@ -7,7 +7,10 @@
         "Domesticáveis e montarias: entraram o Avestruz (montaria) e o Flamingo (DLC), a Tartaruga e o Gavião-real (criação), que saem de ovo e não de arapuca, com foto, alimentação e como conseguir (chocar o ovo)"
       ],
       "changed": [
-        "Domesticáveis e montarias: categorias revistas: Hipopótamo, Chifre-longo e Galinha passaram para Criação, a Arara Vermelha (papagaio) para Outros, e o Flamingo é de Criação; a galinha da DLC aparece como \"Galinha\" (o jogo a traduz como \"Peru\")"
+        "Domesticáveis e montarias: categorias revistas: Hipopótamo, Chifre-longo e Galinha passaram para Criação, a Arara Vermelha (papagaio) para Outros, e o Flamingo é de Criação; a galinha da DLC aparece como \"Galinha\" (o jogo a traduz como \"Peru\")",
+        "Segurança: proteção extra no site (política de conteúdo) que só deixa carregar scripts e conexões dos serviços que o site usa",
+        "Segurança: notícias de fora (Steam e feeds) só abrem links e imagens seguros (https)",
+        "Segurança: limite de publicações por pessoa (até 20 builds e 5 servidores), o nome e a foto do autor vêm da conta Google e as listas carregam em partes menores"
       ],
       "fixed": []
     },
@@ -16,7 +19,10 @@
         "Tameables & Mounts: added the Ostrich (mount) and the Flamingo (DLC), Tortoise and Horned Eagle (farm), which hatch from eggs instead of being trapped, with photo, feeding and how to get them (hatch the egg)"
       ],
       "changed": [
-        "Tameables & Mounts: categories reviewed: Hippo, Longhorn and Chicken moved to Farm, the Scarlet Macaw (parrot) to Other, and the Flamingo is Farm; the DLC chicken shows as \"Chicken\" (the Portuguese game text calls it \"Peru\")"
+        "Tameables & Mounts: categories reviewed: Hippo, Longhorn and Chicken moved to Farm, the Scarlet Macaw (parrot) to Other, and the Flamingo is Farm; the DLC chicken shows as \"Chicken\" (the Portuguese game text calls it \"Peru\")",
+        "Security: extra site protection (content policy) that only loads scripts and connections from the services the site uses",
+        "Security: outside news (Steam and feeds) only open safe links and images (https)",
+        "Security: posting limit per person (up to 20 builds and 5 servers), the author name and photo come from the Google account and lists load in smaller parts"
       ],
       "fixed": []
     }

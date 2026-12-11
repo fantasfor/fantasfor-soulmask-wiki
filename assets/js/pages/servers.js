@@ -10,7 +10,7 @@
 import { t, locale } from '../i18n.js';
 import { esc, normalize, fmtNum } from '../data.js';
 import { fuzzyQuery, fuzzyText, fuzzyScore, isExact } from '../fuzzy.js';
-import { loadFirebase, getUser, onUser, requireUser, publicName } from '../cloud.js';
+import { loadFirebase, getUser, onUser, requireUser, publicName, freeSlotId } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
 import { reviewsHtml, bindReviews, commentCount, score, dateLine } from '../social.js';
 import { favButton, bindFavButtons } from '../favorites.js';
@@ -241,8 +241,17 @@ export async function initServersPage(root, params) {
   async function load() {
     try {
       const fb = await loadFirebase();
-      const snap = await fb.store.getDocs(fb.store.collection(fb.db, 'servers'));
-      docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      // no máximo os 300 confirmados há menos tempo (proteção contra cadastro em massa);
+      // os do próprio usuário vêm sempre, mesmo se forem mais antigos
+      const { collection, query, where, orderBy, limit, getDocs } = fb.store;
+      const u = getUser();
+      const [snap, mine] = await Promise.all([
+        getDocs(query(collection(fb.db, 'servers'), orderBy('updatedAt', 'desc'), limit(300))),
+        u ? getDocs(query(collection(fb.db, 'servers'), where('uid', '==', u.uid))).catch(() => null) : null
+      ]);
+      const byId = new Map();
+      [...snap.docs, ...(mine ? mine.docs : [])].forEach((d) => byId.set(d.id, { id: d.id, ...d.data() }));
+      docs = [...byId.values()];
       render();
       const [mediaChanged] = await Promise.all([loadMedia(docs.filter((d) => isActive(d) || isOwn(d))), loadLive()]);
       if (mediaChanged || live.size || liveState !== 'loading') render();
@@ -533,7 +542,9 @@ export async function initServersPage(root, params) {
     try {
       const fb = await loadFirebase();
       const { doc, setDoc, deleteDoc, serverTimestamp } = fb.store;
-      const id = editId || `${u.uid}_${Date.now()}`;
+      // id com vaga (uid_1 a uid_5): as regras do banco limitam quantos servidores cada conta cadastra
+      const id = editId || await freeSlotId('servers', u.uid, 5);
+      if (!id) { st.textContent = t('srv.maxReached', { n: config.maxPerUser || 3 }); return; }
       const old = editId ? (docs.find((d) => d.id === editId) || {}) : null;
       if (old) {
         const full = { ...data, ratings: old.ratings || {}, createdAt: old.createdAt || serverTimestamp(), updatedAt: serverTimestamp() };

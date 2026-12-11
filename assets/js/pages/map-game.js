@@ -340,7 +340,7 @@ export async function initGameLayers(L, map, root, mapId = 'main', startQuery = 
       return `
         <details class="map-group" data-group="${g}" ${openGroups.has(g) ? 'open' : ''}>
           <summary>
-            <label class="map-check map-group-check" onclick="event.stopPropagation()">
+            <label class="map-check map-group-check">
               <input type="checkbox" data-group-all="${g}" ${nOn === entries.length ? 'checked' : ''} />
               <span>${esc(t(`map.group.${g}`))}</span>
             </label>
@@ -361,6 +361,10 @@ export async function initGameLayers(L, map, root, mapId = 'main', startQuery = 
       cb.indeterminate = n > 0 && n < entries.length;
     });
   }
+  // clicar na caixa do grupo não abre/fecha o grupo (antes era onclick no HTML, que a CSP bloqueia)
+  panel.addEventListener('click', (e) => {
+    if (e.target.closest('.map-group-check')) e.stopPropagation();
+  }, true);
   panel.addEventListener('change', (e) => {
     const cb = e.target;
     if (cb.dataset.groupAll) {
