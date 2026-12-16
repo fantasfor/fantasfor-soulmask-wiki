@@ -167,7 +167,7 @@ function pageLabelTitle() {
 }
 
 // ------------------------------------------------------------------ troca de conteúdo
-async function swapContent(html) {
+async function swapContent(html, token = loadToken) {
   const container = document.querySelector('#page-content');
   if (!container) return null;
   const oldView = container.querySelector('.view');
@@ -179,6 +179,8 @@ async function swapContent(html) {
       oldView.addEventListener('transitionend', () => { clearTimeout(timeout); res(); }, { once: true });
     });
   }
+  // se outra navegação começou enquanto a página antiga saía, deixa a mais nova desenhar a dela
+  if (token !== loadToken) return null;
   container.innerHTML = `<div class="view view-enter">${html}</div>`;
   const view = container.querySelector('.view');
   applyI18n(view);
@@ -198,11 +200,11 @@ async function loadPageFromHash(opts = {}) {
   document.querySelectorAll('a.nav-link').forEach((n) => n.classList.toggle('active', n.dataset.page === page));
   let view;
   try {
-    view = await swapContent(await fetchHTML(`pages/${page}.html`));
+    view = await swapContent(await fetchHTML(`pages/${page}.html`), token);
   } catch (e) {
     console.warn('page load failed, loading home', e);
     page = 'home';
-    view = await swapContent(await fetchHTML('pages/home.html'));
+    view = await swapContent(await fetchHTML('pages/home.html'), token);
     document.querySelectorAll('a.nav-link').forEach((n) => n.classList.toggle('active', n.dataset.page === 'home'));
     history.replaceState(null, '', '#home');
   }
