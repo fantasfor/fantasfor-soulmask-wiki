@@ -4,6 +4,7 @@
 //      + assets/data/creatures.json (nome, foto, descrição, habitat, mapas, atributos base e o abate em "loot",
 //        o mesmo banco do Mapa e de Criaturas).
 import { t, tCount, pick } from '../i18n.js';
+import { helpTip } from '../help-tip.js';
 import { loadData, loadIndex, esc, normalize, fmtNum, ingredientChip, openItemModal, L, attrName, iconImg } from '../data.js';
 
 // atributos base (creatures.json -> stats.base, nível 1); ordem de exibição
@@ -179,8 +180,7 @@ export async function initTameablePage(root, params) {
     const first = foods.slice(0, FOODS_SHOWN).map(card).join('');
     const rest = foods.slice(FOODS_SHOWN);
     return `<section class="tame-block">
-        <h3>${icon('food')}${esc(t('tame.feeding'))}</h3>
-        <p class="tame-note">${esc(t('tame.feedNote'))}</p>
+        <h3>${icon('food')}${esc(t('tame.feeding'))}${helpTip('tame.feedNote')}</h3>
         <div class="tame-food-grid">${first}</div>
         ${rest.length ? topic(a, 'foods', t('tame.moreFoods', { n: rest.length }), `<div class="tame-food-grid">${rest.map(card).join('')}</div>`) : ''}
       </section>`;

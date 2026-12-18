@@ -30,7 +30,7 @@ export async function initComfortPage(root, params) {
   if (params.get('q')) search.value = params.get('q');
 
   const dur = data.levels.find((l) => l.duration)?.duration;
-  howto.textContent = t('comfort.howto', { r: fmtNum(data.radius, 0), d: dur ? fmtDuration(dur) : '' });
+  howto.dataset.help = t('comfort.howto', { r: fmtNum(data.radius, 0), d: dur ? fmtDuration(dur) : '' }); // texto do "?" de Níveis de conforto
 
   levelsEl.innerHTML = data.levels.map((l) => `
     <article class="comfort-level">

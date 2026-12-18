@@ -8,8 +8,7 @@
   <div id="wb-main" class="wb-layout">
     <aside class="guide-tool wb-side" aria-labelledby="wb-pick-title">
       <div>
-        <h2 id="wb-pick-title" data-i18n="wb.pickTitle">Qual item você quer fabricar?</h2>
-        <p class="wb-side-hint" data-i18n="wb.pickHint">Digite o nome. Clique no nome de um animal ou inimigo para vê-lo no mapa interativo.</p>
+        <h2 id="wb-pick-title"><span data-i18n="wb.pickTitle">Qual item você quer fabricar?</span><button type="button" class="help-tip" data-help-key="wb.pickHint" data-i18n-aria="help.label" aria-label="Ajuda">?</button></h2>
       </div>
       <div class="wb-pick">
         <input type="search" id="wb-search" class="items-search-input" autocomplete="off" placeholder="Ex.: Armadura de bronze" data-i18n-placeholder="wb.searchPh" aria-label="Item" />
@@ -22,7 +21,6 @@
     <section class="guide-tool wb-tree-box" aria-labelledby="wb-tree-title">
       <div class="wb-tree-head">
         <h2 id="wb-tree-title"></h2>
-        <p id="wb-hint" class="wb-side-hint"></p>
       </div>
       <div id="wb-tree-area" aria-live="polite">
         <p class="wb-empty" data-i18n="wb.empty">Escolha um item acima para ver a árvore de fabricação.</p>

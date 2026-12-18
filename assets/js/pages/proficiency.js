@@ -4,6 +4,7 @@
 // Qualidade de fabricação (por material) = soma por nível (TeShuProfBenefitVal) + marcos (TeShuProBenefitVal)
 //                                         + bônus geral de qualidade (ProfBenefitVal dos níveis 130/140/150).
 import { t, pick } from '../i18n.js';
+import { helpTip } from '../help-tip.js';
 import { loadData, esc, fmtNum } from '../data.js';
 
 const GROUPS = ['weapon', 'gather', 'process', 'craft'];
@@ -115,12 +116,11 @@ export async function initProficiencyPage(root) {
           return `<tr><td>${esc(pick(r.b, 'name') || r.b.key)}${note}</td><td>${val(r.b, r.cont)}</td><td>${r.mile ? val(r.b, r.mile) : '-'}</td><td><strong>${val(r.b, r.total)}</strong></td></tr>`;
         }).join('')}</tbody>
       </table></div>
-      ${qrows.length ? `<h3 class="prof-sub">${esc(t('prof.quality'))}</h3>
+      ${qrows.length ? `<h3 class="prof-sub">${esc(t('prof.quality'))}${helpTip('prof.qualityHint')}</h3>
       <div class="guide-table-wrap"><table class="guide-table prof-quality-table">
         <thead><tr><th>${esc(t('prof.qualityMat'))}</th><th>${esc(t('prof.colCont'))}</th><th>${esc(t('prof.colMile'))}</th><th>${esc(t('prof.qualityAll'))}</th><th>${esc(t('prof.colTotal'))}</th></tr></thead>
         <tbody>${qrows.map((r) => `<tr><td>${esc(r.label)}</td><td>${pctSpan(r.lv)}</td><td>${r.mile[1] ? pctSpan(r.mile) : '-'}</td><td>${r.gen[1] ? pctSpan(r.gen) : '-'}</td><td><strong>${pctSpan(r.total, '+')}</strong></td></tr>`).join('')}</tbody>
-      </table></div>
-      <p class="comfort-howto">${esc(t('prof.qualityHint'))}</p>` : ''}
+      </table></div>` : ''}
       <p class="prof-gm">${esc(t('prof.gmTip'))} <code>gm SLDDengJi ${p.enum} ${to}</code> <button type="button" class="map-btn map-btn-sm" data-copy="gm SLDDengJi ${p.enum} ${to}">${esc(t('cmd.copy'))}</button></p>`;
 
     const stepped = p.benefits.map((b) => ({ b, st: stepInfo(b) })).filter((x) => x.st && x.st.every && !x.b.quality);

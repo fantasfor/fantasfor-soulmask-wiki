@@ -1,6 +1,7 @@
 // Bancada de trabalho: árvore de fabricação de um item, do produto final até os materiais básicos
 // (recipes.json) e de onde vem cada material básico (sources.json: animal, inimigo, baú, coleta, chefe).
 import { t, pick } from '../i18n.js';
+import { helpTip } from '../help-tip.js';
 import { loadData, loadIndex, esc, normalize, iconImg, fmtNum, sourceList, sourceName, rarityIcon } from '../data.js';
 
 // ícone de raridade ao lado do nome (tooltip com o nome oficial da qualidade)
@@ -18,7 +19,6 @@ export async function initWorkbenchPage(root, params) {
   const treeArea = root.querySelector('#wb-tree-area');  // árvore (coluna da direita)
   const main = root.querySelector('#wb-main');           // as duas colunas (eventos)
   const titleEl = root.querySelector('#wb-tree-title');
-  const hintEl = root.querySelector('#wb-hint');
   const DEFAULT_ITEM = 'DaoJu_Item_PiGe_4';               // Couro Delicado: aberto quando a URL não traz item
 
   // no PC, as duas colunas ocupam a altura que sobra na tela (sem rolar a página); no celular, empilham
@@ -112,16 +112,14 @@ export async function initWorkbenchPage(root, params) {
     const tree = `<ul class="wb-branch wb-root"><li class="wb-node">${itemNode(current, qty, 0, new Set())}</li></ul>`;
     const base = [...totals.entries()].sort((a, b) => name(a[0]).localeCompare(name(b[0])));
     // o topo da árvore mostra o item escolhido e a dica de leitura
-    titleEl.textContent = name(current);
-    hintEl.textContent = t('wb.treeHint');
+    titleEl.innerHTML = `${esc(name(current))}${helpTip('wb.treeHint')}`;
     // mesma árvore (trocou receita, opção ou quantidade): guarda a posição para não pular de volta ao centro
     const sc0 = treeArea.querySelector('.wb-tree-scroll');
     const keep = sc0 && treeArea.dataset.item === String(current) ? { l: sc0.scrollLeft, t: sc0.scrollTop, y: window.scrollY } : null;
     treeArea.dataset.item = String(current);
     treeArea.innerHTML = `<div class="wb-tree-scroll"><div class="wb-tree">${tree}</div></div>`;
     out.innerHTML = `
-      <h3 class="wb-base-title">${esc(t('wb.baseTitle'))}</h3>
-      <p class="wb-side-hint">${esc(t('wb.baseHint'))}</p>
+      <h3 class="wb-base-title">${esc(t('wb.baseTitle'))}${helpTip('wb.baseHint')}</h3>
       <div class="wb-base">${base.map(([id, n]) => {
         const src = (sources[id] || [])[0];
         return `<div class="wb-base-row">

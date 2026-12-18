@@ -158,7 +158,7 @@ export async function initMapPage(root, params) {
     adding = on;
     addBtn.setAttribute('aria-pressed', String(on));
     canvas.classList.toggle('is-adding', on);
-    hint.textContent = t(on ? 'map.hintAdding' : 'map.hint');
+    hint.hidden = !on; // o passo a passo fica no "?" de "Meus marcadores"
   }
 
   function remove(id) {

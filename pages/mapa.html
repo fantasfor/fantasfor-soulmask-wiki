@@ -23,12 +23,11 @@
       <div class="map-layers" id="map-layers"></div>
       <h2 class="map-side-title" data-i18n="map.visits">Lugares visitados</h2>
       <div class="map-visits" id="map-visits"></div>
-      <h2 class="map-side-title" data-i18n="map.myMarkers">Meus marcadores</h2>
+      <h2 class="map-side-title"><span data-i18n="map.myMarkers">Meus marcadores</span><button type="button" class="help-tip" data-help-key="map.hint map.syncHint" data-i18n-aria="help.label" aria-label="Ajuda">?</button></h2>
       <button type="button" class="map-btn primary" id="map-add" aria-pressed="false" data-i18n="map.add">+ Adicionar marcador</button>
-      <p class="map-hint" id="map-hint" data-i18n="map.hint">Clique em "Adicionar marcador" e depois no mapa.</p>
+      <p class="map-hint" id="map-hint" data-i18n="map.hintAdding" hidden>Clique no mapa onde quer o marcador.</p>
       <div class="map-filters" id="map-filters" role="group" aria-label="Categorias" data-i18n-aria="map.categories"></div>
       <ul class="map-markers" id="map-markers"></ul>
-      <p class="map-hint" data-i18n="map.syncHint">Entre com Google para salvar seus marcadores.</p>
     </aside>
     <div class="map-canvas" id="map-canvas" aria-label="Mapa do Soulmask" data-i18n-aria="map.title"></div>
   </div>

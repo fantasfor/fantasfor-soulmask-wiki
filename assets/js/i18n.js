@@ -14,6 +14,7 @@ const STRINGS = {
     'site.noResults': 'Nenhum resultado',
     'site.loading': 'Carregando...',
     'site.lang': 'Idioma',
+    'help.label': 'Ajuda',
 
     'nav.intro': 'Introdução',
     'nav.tools': 'Ferramentas',
@@ -1646,6 +1647,7 @@ const STRINGS = {
     'site.noResults': 'No results',
     'site.loading': 'Loading...',
     'site.lang': 'Language',
+    'help.label': 'Help',
 
     'nav.intro': 'Introduction',
     'nav.tools': 'Tools',

@@ -5,6 +5,7 @@
 // - "Visitados": marque lugares por save (vários saves), guardados no navegador e na conta.
 // Formato do ponto: [categoria, x, y, z, ...] com x/y em 0..1024 sobre o desenho do mapa.
 import { t, tLang, pick } from '../i18n.js';
+import { helpTip } from '../help-tip.js';
 import { esc, normalize, loadData, loadIndex, L as Lbl, rarityIcon } from '../data.js';
 import { fuzzyQuery, fuzzyText, fuzzyScore } from '../fuzzy.js';
 
@@ -1100,9 +1101,9 @@ export async function initGameLayers(L, map, root, mapId = 'main', startQuery = 
       }).join('');
     }).join('');
     return `<table class="mp-gt">
-      <thead><tr><th>${esc(t('map.colGroup'))}</th><th>${esc(t('map.colChance'))}</th><th>${esc(t('map.colQty'))}</th><th>${esc(t('map.colItem'))}</th></tr></thead>
+      <thead><tr><th>${esc(t('map.colGroup'))}${helpTip('map.groupHint')}</th><th>${esc(t('map.colChance'))}</th><th>${esc(t('map.colQty'))}</th><th>${esc(t('map.colItem'))}</th></tr></thead>
       <tbody>${body}</tbody></table>
-      <p class="mp-gt-hint">${esc(t('map.groupHint'))}${hidden ? ` ${esc(t('map.condHidden', { n: hidden, mode: t(`map.mode.${modeState.mode}`) }))}` : ''}</p>
+      ${hidden ? `<p class="mp-gt-hint">${esc(t('map.condHidden', { n: hidden, mode: t(`map.mode.${modeState.mode}`) }))}</p>` : ''}
       ${mult !== 1 ? `<p class="mp-mode-note">${esc(t('map.modeApplied', { m: Number(mult).toLocaleString(), mode: t(`map.mode.${modeState.mode}`) }))}</p>` : ''}`;
   }
 

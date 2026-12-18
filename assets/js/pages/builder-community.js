@@ -4,6 +4,7 @@
 // Regras de acesso: GDMbot/servidor/firestore.rules (match /builds/{id}).
 // Não mexe no editor, nas builds salvas nem na exportação para o GDMbot (builder.js).
 import { t, pick } from '../i18n.js';
+import { helpTip } from '../help-tip.js';
 import { loadData, loadIndex, esc, escLines, normalize, L } from '../data.js';
 import { loadFirebase, getUser, onUser, requireUser, publicName, publicPhoto, freeSlotId } from '../cloud.js';
 import { summarize, starsDisplay } from '../ratings.js';
@@ -140,8 +141,7 @@ export async function initBuilderCommunity(root, params) {
 
   panel.innerHTML = `
     <form class="tier-publish" id="bc-publish">
-      <h2>${esc(t('bc.publishTitle'))}</h2>
-      <p class="tier-muted">${esc(t('bc.publishHint'))}</p>
+      <h2>${esc(t('bc.publishTitle'))}${helpTip('bc.publishHint')}</h2>
       <select class="tier-entry-input" name="saved" id="bc-saved" aria-label="${esc(t('bc.pickSaved'))}"></select>
       <p class="tier-muted bc-pub-info" data-pubinfo hidden></p>
       <input class="tier-entry-input" name="title" maxlength="80" required placeholder="${esc(t('bc.titlePh'))}" />

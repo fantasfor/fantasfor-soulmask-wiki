@@ -8,6 +8,7 @@
 //   num documento separado, serverMedia/{id}, para não estourar o limite de 1 MB do documento do servidor;
 //   o campo "media" (data em ms) avisa que esse documento existe.
 import { t, locale } from '../i18n.js';
+import { helpTip } from '../help-tip.js';
 import { esc, normalize, fmtNum } from '../data.js';
 import { fuzzyQuery, fuzzyText, fuzzyScore, isExact } from '../fuzzy.js';
 import { loadFirebase, getUser, onUser, requireUser, publicName, freeSlotId } from '../cloud.js';
@@ -463,7 +464,7 @@ export async function initServersPage(root, params) {
           <span class="srv-icon srv-icon-lg" data-icon-preview>${m.icon || v.icon ? `<img src="${esc(m.icon || v.icon)}" alt="" />` : ''}</span>
           <div class="srv-form-media">
             <label class="tier-btn">${esc(t('srv.iconPick'))}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-icon-file hidden /></label>
-            <span class="tier-muted">${esc(t('srv.iconHint', { kb: ICON_GIF_MAX / 1024 }))}</span>
+            ${helpTip(null, { text: t('srv.iconHint', { kb: ICON_GIF_MAX / 1024 }) })}
           </div>
           <input type="hidden" name="icon" value="${esc(v.icon || '')}" />
           <input type="hidden" name="iconAnim" value="${esc(m.icon || '')}" />
@@ -473,7 +474,7 @@ export async function initServersPage(root, params) {
           <div class="srv-form-media">
             <label class="tier-btn">${esc(t('srv.bannerPick'))}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-banner-file hidden /></label>
             <button type="button" class="tier-btn" data-banner-clear ${m.banner ? '' : 'hidden'}>${esc(t('srv.bannerRemove'))}</button>
-            <span class="tier-muted">${esc(t('srv.bannerHint', { kb: BANNER_GIF_MAX / 1024 }))}</span>
+            ${helpTip(null, { text: t('srv.bannerHint', { kb: BANNER_GIF_MAX / 1024 }) })}
           </div>
           <input type="hidden" name="banner" value="${esc(m.banner || '')}" />
         </div>
@@ -493,8 +494,7 @@ export async function initServersPage(root, params) {
           <label><span>${esc(t('srv.fLinkUrl', { n: i + 1 }))}</span><input class="tier-entry-input" name="linkUrl${i}" maxlength="200" placeholder="https://..." value="${esc(v.links?.[i]?.url || '')}" /></label>
         </div>`).join('')}
         <div class="srv-form-row">
-          <label><span>${esc(t('srv.fAddress'))}</span><input class="tier-entry-input" name="address" maxlength="80" placeholder="123.45.67.89:8777" value="${esc(v.address || '')}" />
-            <small class="srv-form-hint">${esc(t('srv.fAddressHint'))}</small></label>
+          <label><span>${esc(t('srv.fAddress'))}${helpTip('srv.fAddressHint')}</span><input class="tier-entry-input" name="address" maxlength="80" placeholder="123.45.67.89:8777" value="${esc(v.address || '')}" /></label>
           <label><span>${esc(t('srv.fTags'))}</span><input class="tier-entry-input" name="tags" maxlength="130" placeholder="${esc(t('srv.fTagsPh'))}" value="${esc((v.tags || []).join(', '))}" /></label>
         </div>
         <div class="tier-publish-actions">

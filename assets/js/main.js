@@ -6,6 +6,7 @@ import { initCloud, mountAccountWidget } from './cloud.js';
 import { trackPageView } from './analytics.js';
 import { initFavorites, initHomeFavGrid } from './favorites.js';
 import { setupSiteSearch } from './site-search.js';
+import { initHelpTips } from './help-tip.js';
 
 // página -> função de inicialização (recebe o elemento raiz e os parâmetros da URL)
 // O código de cada página só é baixado quando ela é aberta (antes vinha tudo junto em toda página).
@@ -457,6 +458,7 @@ async function init() {
   sortSidebar();
   renderFooter();
   initUI();
+  initHelpTips(); // ícones "?" de ajuda em todas as páginas (assets/js/help-tip.js)
   setupLangSwitch();
   setupSidebarSearch();
   // conta (login Google) e sincronização das builds/tier lists; recarrega a página quando chegam dados da conta

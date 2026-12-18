@@ -1,5 +1,6 @@
 // Maestria de armas: habilidades (DT_SpecializedSkill -> GA) e chance em cada marco (DT_ZhuanJingSLD).
 import { t, pick } from '../i18n.js';
+import { helpTip } from '../help-tip.js';
 import { loadData, esc, normalize, fmtNum } from '../data.js';
 
 const LS_KEY = 'mastery_weapon';
@@ -52,10 +53,10 @@ export async function initMasteryPage(root, params) {
     try { localStorage.setItem(LS_KEY, cur); } catch (e) { /* ignora */ }
     const w = weapons.find((x) => x.w === cur);
     chances.innerHTML = w ? `<table class="guide-table">
-      <thead><tr><th>${esc(t('mastery.colLevel'))}</th><th>${esc(t('mastery.colChance'))}</th><th>${esc(t('mastery.colPool'))}</th></tr></thead>
+      <thead><tr><th>${esc(t('mastery.colLevel'))}</th><th>${esc(t('mastery.colChance'))}</th><th>${esc(t('mastery.colPool'))}${helpTip('mastery.poolHint')}</th></tr></thead>
       <tbody>${w.levels.map((l) => `<tr><td><strong>${l.lv}</strong></td><td>${esc(fmtNum(l.chance, 0))}%</td>
         <td class="mastery-pool">${l.pool.map(([i, p]) => `<span title="${esc(t('mastery.poolTitle', { p: fmtNum((p * l.chance) / 100, 1) }))}">${esc(pick(byIdx.get(i), 'name') || `#${i}`)} <b>${esc(fmtNum(p, 1))}%</b></span>`).join('')}</td></tr>`).join('')}</tbody>
-    </table><p class="comfort-howto">${esc(t('mastery.poolHint'))}</p>` : '';
+    </table>` : '';
     const q = normalize(search.value);
     const inPool = new Map();
     (w?.levels || []).forEach((l) => l.pool.forEach(([i, p]) => { if (!inPool.has(i)) inPool.set(i, []); inPool.get(i).push([l.lv, p]); }));
