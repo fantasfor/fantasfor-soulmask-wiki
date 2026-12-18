@@ -47,6 +47,27 @@ export async function initWorkbenchPage(root, params) {
   const groupPick = {};   // "item#grupo" -> material escolhido no "Escolha um"
   let current = null;
 
+  // árvore recolhida: a caixa "Árvore recolhida" fica salva no navegador; abrir/fechar ramos (+/−) fica na
+  // memória enquanto o item não muda (trocar receita, opção ou quantidade não reabre o que a pessoa fechou)
+  const collapseBox = root.querySelector('#wb-collapsed');
+  const foldAllBtn = root.querySelector('#wb-fold-all');
+  let collapsedPref = false;
+  try { collapsedPref = localStorage.getItem('sm-wb-collapsed') === '1'; } catch (e) { /* modo privado */ }
+  if (collapseBox) collapseBox.checked = collapsedPref;
+  const openState = new Map();     // caminho do ramo ("item>item>item") -> true aberto / false fechado
+  let allOpen = !collapsedPref;    // como fica o ramo que a pessoa não mexeu (o item final sempre abre)
+  let foldStats = { toggles: 0, closed: 0 };
+  const isOpen = (key, depth) => (openState.has(key) ? openState.get(key) : (allOpen || depth === 0));
+  // botão +/− embaixo do item e, se o ramo estiver aberto, os materiais dele (os totais são somados de qualquer jeito)
+  function fold(id, depth, path, html) {
+    const key = [...path, id].join('>');
+    const open = isOpen(key, depth);
+    foldStats.toggles += 1;
+    if (!open) foldStats.closed += 1;
+    const label = esc(t(open ? 'wb.foldClose' : 'wb.foldOpen'));
+    return `<button type="button" class="wb-toggle${open ? '' : ' is-closed'}" data-toggle="${esc(key)}" data-open="${open ? 1 : 0}" aria-expanded="${open}" aria-label="${label}" title="${label}">${open ? '&minus;' : '+'}</button>${open ? html : ''}`;
+  }
+
   const name = (id) => pick(items.get(id), 'name') || id;
   const benchName = (r) => {
     const b = benches[(r.benches || [])[0]];
@@ -88,7 +109,7 @@ export async function initWorkbenchPage(root, params) {
             ${iconImg(items.get(oid), 'wb-opt-icon')}<span class="wb-opt-name">${esc(name(oid))}</span><span class="wb-opt-n">×${esc(fmtNum(n, 0))}</span></button>`).join('')}
         </div>${expand(g.ids[sel], n, depth + 1, next)}</li>`;
     }).join('');
-    return `<ul class="wb-branch">${kids}</ul>`;
+    return fold(id, depth, path, `<ul class="wb-branch">${kids}</ul>`);
   }
 
   function itemNode(id, qty, depth, path) {
@@ -110,9 +131,10 @@ export async function initWorkbenchPage(root, params) {
   function setAnchor(el) {
     treeArea.wbAnchor = null;
     if (!el || !treeArea.contains(el)) return;
-    const sel = el.dataset.alt != null
-      ? `[data-alt="${CSS.escape(el.dataset.alt)}"]`
-      : `[data-group="${CSS.escape(el.dataset.group)}"][data-idx="${el.dataset.idx}"]`;
+    let sel;
+    if (el.dataset.alt != null) sel = `[data-alt="${CSS.escape(el.dataset.alt)}"]`;
+    else if (el.dataset.toggle != null) sel = `[data-toggle="${CSS.escape(el.dataset.toggle)}"]`;
+    else sel = `[data-group="${CSS.escape(el.dataset.group)}"][data-idx="${el.dataset.idx}"]`;
     const r = el.getBoundingClientRect();
     treeArea.wbAnchor = { sel, i: [...treeArea.querySelectorAll(sel)].indexOf(el), x: r.left, y: r.top };
   }
@@ -132,8 +154,15 @@ export async function initWorkbenchPage(root, params) {
   function render() {
     if (!current) return;
     totals.clear();
+    foldStats = { toggles: 0, closed: 0 };
     const qty = Math.max(1, Math.min(999, Number(qtyEl.value) || 1));
     const tree = `<ul class="wb-branch wb-root"><li class="wb-node">${itemNode(current, qty, 0, new Set())}</li></ul>`;
+    // "Expandir árvore" quando algum ramo está fechado; "Recolher árvore" quando tudo está aberto
+    if (foldAllBtn) {
+      foldAllBtn.hidden = foldStats.toggles < 2;
+      foldAllBtn.textContent = t(foldStats.closed ? 'wb.expandAll' : 'wb.collapseAll');
+      foldAllBtn.dataset.mode = foldStats.closed ? 'open' : 'close';
+    }
     const base = [...totals.entries()].sort((a, b) => name(a[0]).localeCompare(name(b[0])));
     // o topo da árvore mostra o item escolhido e a dica de leitura
     titleEl.innerHTML = `${esc(name(current))}${helpTip('wb.treeHint')}`;
@@ -187,6 +216,7 @@ export async function initWorkbenchPage(root, params) {
 
   function pickItem(id) {
     if (!recipesOf.has(id)) return;
+    if (id !== current) { openState.clear(); allOpen = !collapsedPref; }   // item novo: volta ao padrão da caixa
     current = id;
     search.value = name(id);
     suggest.hidden = true;
@@ -259,9 +289,20 @@ export async function initWorkbenchPage(root, params) {
   main.addEventListener('click', (e) => {
     const opt = e.target.closest('[data-group]');
     if (opt) { setAnchor(opt); groupPick[opt.dataset.group] = Number(opt.dataset.idx); render(); return; }
+    const tog = e.target.closest('[data-toggle]');
+    if (tog) { setAnchor(tog); openState.set(tog.dataset.toggle, tog.dataset.open !== '1'); render(); return; }
     const link = e.target.closest('[data-item-link]');
     if (link && window.openItemModal) { e.preventDefault(); window.openItemModal(link.dataset.itemLink); }
   });
+
+  // abrir/fechar tudo de uma vez, ou mudar a caixa: a árvore volta ao topo (centrada no item final)
+  const refold = (open) => { openState.clear(); allOpen = open; treeArea.dataset.item = ''; render(); };
+  collapseBox?.addEventListener('change', () => {
+    collapsedPref = collapseBox.checked;
+    try { localStorage.setItem('sm-wb-collapsed', collapsedPref ? '1' : '0'); } catch (e) { /* modo privado */ }
+    refold(!collapsedPref);
+  });
+  foldAllBtn?.addEventListener('click', () => refold(foldAllBtn.dataset.mode === 'open'));
 
   // sem item na URL (ou item que não se fabrica), abre o Couro Delicado
   // item da URL > último item visto (salvo no navegador) > Couro Delicado

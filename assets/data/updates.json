@@ -10,6 +10,7 @@
       "changed": [
         "Bancada de trabalho: abre no último item que você viu, o campo de busca se chama \"Nome do item\" e dá para arrastar a árvore um pouco além das bordas",
         "Bancada de trabalho: a roda do mouse sobre a árvore agora aproxima e afasta (zoom) no ponto do cursor; arrastar continua movendo",
+        "Bancada de trabalho: nova caixa \"Árvore recolhida\" (fica salva): marcada, todo item abre mostrando só o item final e os materiais diretos; cada item com materiais tem um botão + e − para abrir ou fechar aquele ramo, e o botão \"Expandir árvore\" / \"Recolher árvore\" abre ou fecha tudo de uma vez",
         "Domesticáveis e montarias: categorias revistas: Hipopótamo, Chifre-longo e Galinha passaram para Criação, a Arara Vermelha (papagaio) para Outros, e o Flamingo é de Criação; a galinha da DLC aparece como \"Galinha\" (o jogo a traduz como \"Peru\")",
         "Segurança: proteção extra no site (política de conteúdo) que só deixa carregar scripts e conexões dos serviços que o site usa",
         "Segurança: notícias de fora (Steam e feeds) só abrem links e imagens seguros (https)",
@@ -28,6 +29,7 @@
       "changed": [
         "Workbench: opens on the last item you viewed, the search field is called \"Item name\" and the tree can be dragged a bit past its edges",
         "Workbench: the mouse wheel over the tree now zooms in and out at the cursor; dragging still moves it",
+        "Workbench: new \"Collapsed tree\" box (saved): when checked, every item opens showing only the final item and its direct materials; each item with materials has a + and − button to open or close that branch, and the \"Expand tree\" / \"Collapse tree\" button opens or closes everything at once",
         "Tameables & Mounts: categories reviewed: Hippo, Longhorn and Chicken moved to Farm, the Scarlet Macaw (parrot) to Other, and the Flamingo is Farm; the DLC chicken shows as \"Chicken\" (the Portuguese game text calls it \"Peru\")",
         "Security: extra site protection (content policy) that only loads scripts and connections from the services the site uses",
         "Security: outside news (Steam and feeds) only open safe links and images (https)",
