@@ -114,6 +114,10 @@ export async function initWorkbenchPage(root, params) {
     // o topo da árvore mostra o item escolhido e a dica de leitura
     titleEl.textContent = name(current);
     hintEl.textContent = t('wb.treeHint');
+    // mesma árvore (trocou receita, opção ou quantidade): guarda a posição para não pular de volta ao centro
+    const sc0 = treeArea.querySelector('.wb-tree-scroll');
+    const keep = sc0 && treeArea.dataset.item === String(current) ? { l: sc0.scrollLeft, t: sc0.scrollTop, y: window.scrollY } : null;
+    treeArea.dataset.item = String(current);
     treeArea.innerHTML = `<div class="wb-tree-scroll"><div class="wb-tree">${tree}</div></div>`;
     out.innerHTML = `
       <h3 class="wb-base-title">${esc(t('wb.baseTitle'))}</h3>
@@ -128,7 +132,8 @@ export async function initWorkbenchPage(root, params) {
     fitHeight();
     const sc = treeArea.querySelector('.wb-tree-scroll');
     applyTreeZoom(sc);
-    if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // árvore larga começa centrada no produto
+    if (sc && keep) { sc.scrollLeft = keep.l; sc.scrollTop = keep.t; window.scrollTo(window.scrollX, keep.y); }
+    else if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // item novo começa centrado no produto
   }
 
   // roda do mouse sobre a árvore = zoom (aproxima/afasta no ponto do cursor), como no mapa
