@@ -508,3 +508,20 @@ a.sidebar-brand-text:focus-visible .site-name {
   background: rgba(144, 209, 238, 0.14);
   color: var(--accent);
 }
+
+/* Celular: a barra lateral fica acima da página, como no 7DTD e no GW2. Esta regra fica no fim porque
+   a .sidebar acima (fixa, 250px) anulava a regra de celular do grid.css e a barra cobria a página. */
+@media (max-width: 900px) {
+  .sidebar {
+    position: relative;
+    top: auto;
+    width: 100%;
+    min-width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none !important; /* ui.js põe um max-height inline para o computador */
+    overflow-y: visible !important;
+    padding: 18px 16px;
+    box-sizing: border-box;
+  }
+}
