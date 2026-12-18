@@ -127,8 +127,32 @@ export async function initWorkbenchPage(root, params) {
       }).join('')}</div>`;
     fitHeight();
     const sc = treeArea.querySelector('.wb-tree-scroll');
+    applyTreeZoom(sc);
     if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // árvore larga começa centrada no produto
   }
+
+  // roda do mouse sobre a árvore = zoom (aproxima/afasta no ponto do cursor), como no mapa
+  // (o nível fica guardado no próprio treeArea, para valer também ao trocar de item)
+  function applyTreeZoom(sc) {
+    const tr = sc && sc.querySelector('.wb-tree');
+    if (tr) tr.style.zoom = Number(treeArea.dataset.zoom) || 1;
+  }
+  treeArea.addEventListener('wheel', (e) => {
+    const sc = e.target.closest('.wb-tree-scroll');
+    if (!sc || e.ctrlKey) return;
+    e.preventDefault();
+    const old = Number(treeArea.dataset.zoom) || 1;
+    const z = Math.min(1.5, Math.max(0.3, Math.round(old * (e.deltaY < 0 ? 1.1 : 1 / 1.1) * 1000) / 1000));
+    if (z === old) return;
+    treeArea.dataset.zoom = z;
+    const r = sc.getBoundingClientRect();
+    const mx = e.clientX - r.left;
+    const my = e.clientY - r.top;
+    const k = z / old;
+    applyTreeZoom(sc);
+    sc.scrollLeft = (sc.scrollLeft + mx) * k - mx;
+    sc.scrollTop = (sc.scrollTop + my) * k - my;
+  }, { passive: false });
 
   function pickItem(id) {
     if (!recipesOf.has(id)) return;
