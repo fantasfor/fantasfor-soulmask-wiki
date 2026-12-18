@@ -105,6 +105,30 @@ export async function initWorkbenchPage(root, params) {
       </div>${expand(id, qty, depth, path)}`;
   }
 
+  // a árvore segue o item que a pessoa mexeu: depois de redesenhar, esse controle volta ao mesmo lugar da tela
+  // (guardado no próprio treeArea para não depender da ordem em que o código roda)
+  function setAnchor(el) {
+    treeArea.wbAnchor = null;
+    if (!el || !treeArea.contains(el)) return;
+    const sel = el.dataset.alt != null
+      ? `[data-alt="${CSS.escape(el.dataset.alt)}"]`
+      : `[data-group="${CSS.escape(el.dataset.group)}"][data-idx="${el.dataset.idx}"]`;
+    const r = el.getBoundingClientRect();
+    treeArea.wbAnchor = { sel, i: [...treeArea.querySelectorAll(sel)].indexOf(el), x: r.left, y: r.top };
+  }
+  function followAnchor(sc) {
+    const a = treeArea.wbAnchor;
+    treeArea.wbAnchor = null;
+    if (!a || !sc) return;
+    const list = treeArea.querySelectorAll(a.sel);
+    const el = list[Math.min(Math.max(a.i, 0), list.length - 1)];
+    if (!el) return;
+    let r = el.getBoundingClientRect();
+    sc.scrollLeft += r.left - a.x;
+    sc.scrollTop += r.top - a.y;
+    r = el.getBoundingClientRect();
+    if (Math.abs(r.top - a.y) > 1) window.scrollBy(0, r.top - a.y);   // árvore ficou baixa: a página acompanha
+  }
   function render() {
     if (!current) return;
     totals.clear();
@@ -132,6 +156,7 @@ export async function initWorkbenchPage(root, params) {
     applyTreeZoom(sc);
     if (sc && keep) { sc.scrollLeft = keep.l; sc.scrollTop = keep.t; window.scrollTo(window.scrollX, keep.y); }
     else if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // item novo começa centrado no produto
+    followAnchor(sc);
   }
 
   // roda do mouse sobre a árvore = zoom (aproxima/afasta no ponto do cursor), como no mapa
@@ -185,7 +210,7 @@ export async function initWorkbenchPage(root, params) {
   qtyEl.addEventListener('input', render);
   main.addEventListener('change', (e) => {
     const s = e.target.closest('[data-alt]');
-    if (s) { choice[s.dataset.alt] = Number(s.value); render(); }
+    if (s) { setAnchor(s); choice[s.dataset.alt] = Number(s.value); render(); }
   });
   // arrastar a árvore com o mouse, como num mapa (no celular o dedo já rola a área sozinho).
   // Só vira arrasto depois de mover alguns pixels; assim clicar em item, "Escolha um" e receita continua normal.
@@ -229,7 +254,7 @@ export async function initWorkbenchPage(root, params) {
 
   main.addEventListener('click', (e) => {
     const opt = e.target.closest('[data-group]');
-    if (opt) { groupPick[opt.dataset.group] = Number(opt.dataset.idx); render(); return; }
+    if (opt) { setAnchor(opt); groupPick[opt.dataset.group] = Number(opt.dataset.idx); render(); return; }
     const link = e.target.closest('[data-item-link]');
     if (link && window.openItemModal) { e.preventDefault(); window.openItemModal(link.dataset.itemLink); }
   });
