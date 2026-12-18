@@ -2142,3 +2142,8 @@ a.src-name {
 .wb-src .src-type {
   display: none;
 }
+
+/* margem vazia em volta da árvore: dá para continuar arrastando um pouco além do último item, em qualquer direção */
+.wb-tree-scroll > .wb-tree {
+  padding: min(30vh, 260px) min(35vw, 420px);
+}

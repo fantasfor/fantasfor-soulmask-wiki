@@ -155,7 +155,10 @@ export async function initWorkbenchPage(root, params) {
     const sc = treeArea.querySelector('.wb-tree-scroll');
     applyTreeZoom(sc);
     if (sc && keep) { sc.scrollLeft = keep.l; sc.scrollTop = keep.t; window.scrollTo(window.scrollX, keep.y); }
-    else if (sc) sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;   // item novo começa centrado no produto
+    else if (sc) {   // item novo começa centrado no produto
+      sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
+      const rt = sc.querySelector('.wb-root'); if (rt) sc.scrollTop += rt.getBoundingClientRect().top - sc.getBoundingClientRect().top - 16;   // começa no topo da árvore, não na margem
+    }
     followAnchor(sc);
   }
 
@@ -188,6 +191,7 @@ export async function initWorkbenchPage(root, params) {
     search.value = name(id);
     suggest.hidden = true;
     history.replaceState(null, '', `#bancada?item=${encodeURIComponent(id)}`);
+    try { localStorage.setItem('sm-wb-last', id); } catch (e) { /* modo privado */ }   // abre nele na próxima visita
     render();
   }
 
@@ -260,5 +264,9 @@ export async function initWorkbenchPage(root, params) {
   });
 
   // sem item na URL (ou item que não se fabrica), abre o Couro Delicado
-  pickItem(params.get('item') && recipesOf.has(params.get('item')) ? params.get('item') : DEFAULT_ITEM);
+  // item da URL > último item visto (salvo no navegador) > Couro Delicado
+  let lastItem = null;
+  try { lastItem = localStorage.getItem('sm-wb-last'); } catch (e) { /* modo privado */ }
+  const startItem = [params.get('item'), lastItem].find((x) => x && recipesOf.has(x)) || DEFAULT_ITEM;
+  pickItem(startItem);
 }
