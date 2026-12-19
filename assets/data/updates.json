@@ -1,20 +1,15 @@
 [
   {
-    "version": "1.0.7",
-    "date": "2026-12-11",
+    "version": "1.0.8",
+    "date": "2026-12-19",
     "pt": {
       "added": [
-        "Domesticáveis e montarias: entraram o Avestruz (montaria) e o Flamingo (DLC), a Tartaruga e o Gavião-real (criação), que saem de ovo e não de arapuca, com foto, alimentação e como conseguir (chocar o ovo)",
         "Link para a nova wiki do Guild Wars 2"
       ],
       "changed": [
         "Bancada de trabalho: abre no último item que você viu, o campo de busca se chama \"Nome do item\" e dá para arrastar a árvore um pouco além das bordas",
         "Bancada de trabalho: a roda do mouse sobre a árvore agora aproxima e afasta (zoom) no ponto do cursor; arrastar continua movendo",
         "Bancada de trabalho: nova caixa \"Árvore recolhida\" (fica salva): marcada, todo item abre mostrando só o item final e os materiais diretos; cada item com materiais tem um botão + e − para abrir ou fechar aquele ramo, e o botão \"Expandir árvore\" / \"Recolher árvore\" abre ou fecha tudo de uma vez",
-        "Domesticáveis e montarias: categorias revistas: Hipopótamo, Chifre-longo e Galinha passaram para Criação, a Arara Vermelha (papagaio) para Outros, e o Flamingo é de Criação; a galinha da DLC aparece como \"Galinha\" (o jogo a traduz como \"Peru\")",
-        "Segurança: proteção extra no site (política de conteúdo) que só deixa carregar scripts e conexões dos serviços que o site usa",
-        "Segurança: notícias de fora (Steam e feeds) só abrem links e imagens seguros (https)",
-        "Segurança: limite de publicações por pessoa (até 20 builds e 5 servidores), o nome e a foto do autor vêm da conta Google e as listas carregam em partes menores",
         "Todas as páginas: as instruções de uso (como \"Digite o nome...\" e as caixas \"Como funciona\") viraram um ícone \"?\" ao lado do título; passe o mouse ou toque nele para ler"
       ],
       "fixed": [
@@ -23,22 +18,45 @@
     },
     "en": {
       "added": [
-        "Tameables & Mounts: added the Ostrich (mount) and the Flamingo (DLC), Tortoise and Horned Eagle (farm), which hatch from eggs instead of being trapped, with photo, feeding and how to get them (hatch the egg)",
         "Link to the new Guild Wars 2 wiki"
       ],
       "changed": [
         "Workbench: opens on the last item you viewed, the search field is called \"Item name\" and the tree can be dragged a bit past its edges",
         "Workbench: the mouse wheel over the tree now zooms in and out at the cursor; dragging still moves it",
         "Workbench: new \"Collapsed tree\" box (saved): when checked, every item opens showing only the final item and its direct materials; each item with materials has a + and − button to open or close that branch, and the \"Expand tree\" / \"Collapse tree\" button opens or closes everything at once",
-        "Tameables & Mounts: categories reviewed: Hippo, Longhorn and Chicken moved to Farm, the Scarlet Macaw (parrot) to Other, and the Flamingo is Farm; the DLC chicken shows as \"Chicken\" (the Portuguese game text calls it \"Peru\")",
-        "Security: extra site protection (content policy) that only loads scripts and connections from the services the site uses",
-        "Security: outside news (Steam and feeds) only open safe links and images (https)",
-        "Security: posting limit per person (up to 20 builds and 5 servers), the author name and photo come from the Google account and lists load in smaller parts",
         "All pages: usage instructions (like \"Type the name...\" and the \"How it works\" boxes) are now a \"?\" icon next to the title; hover or tap it to read them"
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page"
       ]
+    }
+  },
+  {
+    "version": "1.0.7",
+    "date": "2026-12-11",
+    "pt": {
+      "added": [
+        "Domesticáveis e montarias: entraram o Avestruz (montaria) e o Flamingo (DLC), a Tartaruga e o Gavião-real (criação), que saem de ovo e não de arapuca, com foto, alimentação e como conseguir (chocar o ovo)"
+      ],
+      "changed": [
+        "Domesticáveis e montarias: categorias revistas: Hipopótamo, Chifre-longo e Galinha passaram para Criação, a Arara Vermelha (papagaio) para Outros, e o Flamingo é de Criação; a galinha da DLC aparece como \"Galinha\" (o jogo a traduz como \"Peru\")",
+        "Segurança: proteção extra no site (política de conteúdo) que só deixa carregar scripts e conexões dos serviços que o site usa",
+        "Segurança: notícias de fora (Steam e feeds) só abrem links e imagens seguros (https)",
+        "Segurança: limite de publicações por pessoa (até 20 builds e 5 servidores), o nome e a foto do autor vêm da conta Google e as listas carregam em partes menores"
+      ],
+      "fixed": []
+    },
+    "en": {
+      "added": [
+        "Tameables & Mounts: added the Ostrich (mount) and the Flamingo (DLC), Tortoise and Horned Eagle (farm), which hatch from eggs instead of being trapped, with photo, feeding and how to get them (hatch the egg)"
+      ],
+      "changed": [
+        "Tameables & Mounts: categories reviewed: Hippo, Longhorn and Chicken moved to Farm, the Scarlet Macaw (parrot) to Other, and the Flamingo is Farm; the DLC chicken shows as \"Chicken\" (the Portuguese game text calls it \"Peru\")",
+        "Security: extra site protection (content policy) that only loads scripts and connections from the services the site uses",
+        "Security: outside news (Steam and feeds) only open safe links and images (https)",
+        "Security: posting limit per person (up to 20 builds and 5 servers), the author name and photo come from the Google account and lists load in smaller parts"
+      ],
+      "fixed": []
     }
   },
   {
