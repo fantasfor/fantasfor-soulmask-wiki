@@ -10,6 +10,8 @@ const STRINGS = {
   pt: {
     'site.tagline': 'Fantasfor Wiki',
     'site.otherWikis': 'Outros sites Fantasfor',
+    'site.sbCollapse': 'Recolher a barra lateral',
+    'site.sbExpand': 'Expandir a barra lateral',
     'site.search': 'Buscar...',
     'site.noResults': 'Nenhum resultado',
     'site.loading': 'Carregando...',
@@ -1649,6 +1651,8 @@ const STRINGS = {
   en: {
     'site.tagline': 'Fantasfor Wiki',
     'site.otherWikis': 'Other Fantasfor sites',
+    'site.sbCollapse': 'Collapse sidebar',
+    'site.sbExpand': 'Expand sidebar',
     'site.search': 'Search...',
     'site.noResults': 'No results',
     'site.loading': 'Loading...',

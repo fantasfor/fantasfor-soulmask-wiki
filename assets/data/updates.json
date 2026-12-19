@@ -10,7 +10,8 @@
         "Bancada de trabalho: abre no último item que você viu, o campo de busca se chama \"Nome do item\" e dá para arrastar a árvore um pouco além das bordas",
         "Bancada de trabalho: a roda do mouse sobre a árvore agora aproxima e afasta (zoom) no ponto do cursor; arrastar continua movendo",
         "Bancada de trabalho: nova caixa \"Árvore recolhida\" (fica salva): marcada, todo item abre mostrando só o item final e os materiais diretos; cada item com materiais tem um botão + e − para abrir ou fechar aquele ramo, e o botão \"Expandir árvore\" / \"Recolher árvore\" abre ou fecha tudo de uma vez",
-        "Todas as páginas: as instruções de uso (como \"Digite o nome...\" e as caixas \"Como funciona\") viraram um ícone \"?\" ao lado do título; passe o mouse ou toque nele para ler"
+        "Todas as páginas: as instruções de uso (como \"Digite o nome...\" e as caixas \"Como funciona\") viraram um ícone \"?\" ao lado do título; passe o mouse ou toque nele para ler",
+        "Barra lateral: novo botão ‹ / › na borda para recolher a barra e dar mais espaço à página. Recolhida, ela mostra só os ícones das páginas (o nome aparece ao passar o mouse) e a lupa abre a busca; a escolha fica salva. No celular, o botão esconde ou mostra o menu"
       ],
       "fixed": [
         "Clicar num resultado da busca às vezes abria a página vazia"
@@ -24,7 +25,8 @@
         "Workbench: opens on the last item you viewed, the search field is called \"Item name\" and the tree can be dragged a bit past its edges",
         "Workbench: the mouse wheel over the tree now zooms in and out at the cursor; dragging still moves it",
         "Workbench: new \"Collapsed tree\" box (saved): when checked, every item opens showing only the final item and its direct materials; each item with materials has a + and − button to open or close that branch, and the \"Expand tree\" / \"Collapse tree\" button opens or closes everything at once",
-        "All pages: usage instructions (like \"Type the name...\" and the \"How it works\" boxes) are now a \"?\" icon next to the title; hover or tap it to read them"
+        "All pages: usage instructions (like \"Type the name...\" and the \"How it works\" boxes) are now a \"?\" icon next to the title; hover or tap it to read them",
+        "Sidebar: new ‹ / › button on its edge to collapse it and give the page more room. Collapsed, it shows only the page icons (the name appears on hover) and the magnifier opens the search; your choice is saved. On phones, the button hides or shows the menu"
       ],
       "fixed": [
         "Clicking a search result sometimes opened an empty page"

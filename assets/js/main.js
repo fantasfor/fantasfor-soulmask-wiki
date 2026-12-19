@@ -4,7 +4,8 @@ import { t, pick, getLang, setLang, applyI18n, locale } from './i18n.js';
 import { loadData, esc, normalize } from './data.js';
 import { initCloud, mountAccountWidget } from './cloud.js';
 import { trackPageView } from './analytics.js';
-import { initFavorites, initHomeFavGrid } from './favorites.js';
+import { initFavorites, initHomeFavGrid, pageIcon } from './favorites.js';
+import { initSidebarCollapse } from './sidebar-collapse.js';
 import { setupSiteSearch } from './site-search.js';
 import { initHelpTips } from './help-tip.js';
 
@@ -435,6 +436,8 @@ async function renderHomeFeeds() {
 
 // ------------------------------------------------------------------ início
 async function init() {
+  // botão de recolher a barra lateral (ícones da página inicial; a inicial usa o ícone de casa)
+  initSidebarCollapse({ key: 'sm-sidebar-collapsed', t, icon: (p) => (p === 'home' ? '' : pageIcon(p)) });
   const sidebarTarget = document.querySelector('#site-sidebar');
   if (sidebarTarget) {
     try {
