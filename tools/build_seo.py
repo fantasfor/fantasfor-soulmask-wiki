@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = 'https://fantasfor.github.io/fantasfor-soulmask-wiki/'
 SITE_NAME = 'Soulmask Fantasfor Wiki'
-OG_IMAGE = SITE_URL + 'assets/img/og-banner.jpg'   # 1200x630, gerado por tools/build_og_banner.py
+OG_IMAGE = SITE_URL + 'assets/img/og-banner.jpg?v=2'   # 1200x630, gerado por tools/build_og_banner.py
 OG_IMAGE_SIZE = (1200, 630)
 
 # Código de verificação do Google Search Console (só o valor de content="...").
