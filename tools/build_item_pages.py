@@ -109,7 +109,7 @@ def build(site_url, site_name, verify=''):
 <meta property="og:url" content="{e(url)}">
 <meta property="og:image" content="{e(icon)}">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/png" href="../assets/img/Icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png"><link rel="apple-touch-icon" href="../assets/img/favicon-180.png">
 <script type="application/ld+json">{ld}</script>
 <style>
 body{{margin:0;background:#0b0a09;color:#f3efe8;font:16px/1.55 Spectral,Georgia,serif}}
