@@ -9,7 +9,7 @@ const SUPPORTED = ['pt', 'en'];
 const STRINGS = {
   pt: {
     'site.tagline': 'Fantasfor Wiki',
-    'site.otherWikis': 'Outras wikis:',
+    'site.otherWikis': 'Outros sites Fantasfor',
     'site.search': 'Buscar...',
     'site.noResults': 'Nenhum resultado',
     'site.loading': 'Carregando...',
@@ -1648,7 +1648,7 @@ const STRINGS = {
 
   en: {
     'site.tagline': 'Fantasfor Wiki',
-    'site.otherWikis': 'Other wikis:',
+    'site.otherWikis': 'Other Fantasfor sites',
     'site.search': 'Search...',
     'site.noResults': 'No results',
     'site.loading': 'Loading...',
