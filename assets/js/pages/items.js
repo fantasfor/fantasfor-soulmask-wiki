@@ -1,7 +1,7 @@
 // Itens e Receitas: todos os itens, com a receita de cada um (materiais e bancada) no próprio cartão.
 // A antiga página Receitas (#receitas) agora abre esta, já filtrada pela bancada.
-import { t, tCount, pick } from '../i18n.js';
-import { loadData, esc, normalize, fmtNum, categoryLabel, iconImg, qualityClass, openItemModal, recipeBlock, rarityIcon } from '../data.js';
+import { t, tCount, pick, getLang } from '../i18n.js';
+import { loadData, esc, normalize, fmtNum, fmtDuration, categoryLabel, iconImg, qualityClass, openItemModal, recipeBlock, rarityIcon } from '../data.js';
 
 export async function initItemsPage(root, params) {
   const search = root.querySelector('#items-search');
@@ -62,14 +62,29 @@ export async function initItemsPage(root, params) {
           </div>
         </button>
         ${r ? recipeBlock(r, byId, benches) : `<div class="item-card-body">${desc ? `<p class="item-card-description">${esc(desc)}</p>` : ''}</div>`}
-        <div class="item-card-meta item-card-meta-pad">
-          ${it.stack ? `<span>${esc(t('common.stack'))} <strong>${esc(it.stack)}</strong></span>` : ''}
-          ${it.weight != null ? `<span>${esc(t('common.weight'))} <strong>${esc(fmtNum(it.weight))}</strong></span>` : ''}
-          ${it.durability ? `<span>${esc(t('common.durability'))} <strong>${esc(it.durability)}</strong></span>` : ''}
-          ${it.comfort ? `<span>${esc(t('common.comfort'))} <strong>+${esc(fmtNum(it.comfort, 0))}</strong></span>` : ''}
-          ${rs.length ? `<a class="item-card-tree" href="#bancada?item=${encodeURIComponent(it.id)}">${esc(t('items.seeTree'))}</a>` : ''}
-        </div>
+        ${foot(it, r, rs)}
       </article>`;
+  }
+
+  // rodapé do cartão: uma linha de dados (Tempo · Água · Pilha · Peso...) e o botão da bancada
+  // (a bancada é a calculadora com a árvore de fabricação e os materiais brutos)
+  function foot(it, r, rs) {
+    const stats = [
+      r?.time ? [t('common.craftTime'), fmtDuration(r.time)] : null,
+      r?.water ? [t('common.water'), r.water] : null,
+      it.stack ? [t('common.stack'), it.stack] : null,
+      it.weight != null ? [t('common.weight'), fmtNum(it.weight)] : null,
+      it.durability ? [t('common.durability'), it.durability] : null,
+      it.comfort ? [t('common.comfort'), `+${fmtNum(it.comfort, 0)}`] : null,
+    ].filter(Boolean);
+    if (!stats.length && !rs.length) return '';
+    // reserva enquanto o navegador ainda guarda um i18n.js antigo, sem a chave nova
+    const benchLabel = t('items.openBench') === 'items.openBench' ? (getLang() === 'en' ? 'Open in the workbench' : 'Abrir na bancada') : t('items.openBench');
+    return `
+        <div class="item-card-foot">
+          ${stats.length ? `<dl class="item-card-stats">${stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+          ${rs.length ? `<div class="item-card-actions"><a class="item-card-bench" href="#bancada?item=${encodeURIComponent(it.id)}" title="${esc(t('items.seeTree'))}">${esc(benchLabel)}</a></div>` : ''}
+        </div>`;
   }
 
   function render() {

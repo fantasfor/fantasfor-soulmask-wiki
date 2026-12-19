@@ -1162,6 +1162,77 @@
   font-size: 0.78rem;
 }
 
+/* rodapé do cartão em Itens e Receitas: dados (Tempo · Pilha · Peso...) e o botão da bancada */
+.item-card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-top: auto;
+  padding: 8px 14px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* o tempo e a água da receita vão para o rodapé */
+.item-card:has(> .item-card-foot .item-card-stats) > .recipe-block .recipe-meta {
+  display: none;
+}
+
+.item-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.item-card-stats > div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.item-card-stats dt,
+.item-card-stats dd {
+  margin: 0;
+}
+
+.item-card-stats dd {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.item-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.item-card-bench {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid #90d1ee;
+  background: rgba(144, 209, 238, 0.1);
+  color: #d6eef8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.item-card-bench:hover,
+.item-card-bench:focus-visible {
+  background: #90d1ee;
+  color: #0b1216;
+  outline: none;
+}
+
 /* ------------------------------------------------------------------ Onde conseguir */
 .src-list {
   display: grid;

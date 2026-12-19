@@ -14,7 +14,8 @@
         "Barra lateral: novo botão ‹ / › na borda para recolher a barra e dar mais espaço à página. Recolhida, ela mostra só os ícones das páginas (o nome aparece ao passar o mouse) e a lupa abre a busca; a escolha fica salva. No celular, o botão esconde ou mostra o menu"
       ],
       "fixed": [
-        "Clicar num resultado da busca às vezes abria a página vazia"
+        "Clicar num resultado da busca às vezes abria a página vazia",
+        "Itens e Receitas: o rodapé dos cartões ficou organizado (Tempo, Pilha, Peso e os outros dados numa linha) e cada receita ganhou o botão \"Abrir na bancada\""
       ]
     },
     "en": {
@@ -29,7 +30,8 @@
         "Sidebar: new ‹ / › button on its edge to collapse it and give the page more room. Collapsed, it shows only the page icons (the name appears on hover) and the magnifier opens the search; your choice is saved. On phones, the button hides or shows the menu"
       ],
       "fixed": [
-        "Clicking a search result sometimes opened an empty page"
+        "Clicking a search result sometimes opened an empty page",
+        "Items & Recipes: the card footer is tidy now (Time, Stack, Weight and the other stats on one line) and every recipe has an \"Open in the workbench\" button"
       ]
     }
   },
