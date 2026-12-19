@@ -1,0 +1,42 @@
+/* Reportar / Sugestão (assets/js/report-form.js). O MESMO arquivo nos 4 sites: as cores vêm das
+   variáveis de cada site (--accent, --muted), com cores neutras se a variável não existir. */
+.rf { max-width: 760px; }
+.rf-tabs { display: flex; margin: 18px 0 14px; }
+.rf-tab { flex: 1; min-height: 44px; font: inherit; font-weight: 700; cursor: pointer; }
+.rf-form, .rf-done { display: grid; gap: 14px; }
+.rf-field { display: grid; gap: 6px; }
+.rf-field > span { font-weight: 700; }
+.rf-field small, .rf-privacy { color: var(--muted, #a9a39a); font-size: 0.85rem; line-height: 1.4; }
+.rf-field input, .rf-field textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.35); color: inherit;
+  font: inherit; line-height: 1.5;
+}
+.rf-field textarea { resize: vertical; min-height: 140px; }
+.rf-field input:focus, .rf-field textarea:focus { outline: 2px solid var(--accent, #ecd760); outline-offset: 1px; }
+.rf-trap { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+.rf-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.rf-send { min-width: 140px; min-height: 42px; font-weight: 700; cursor: pointer; }
+.rf-send:disabled { opacity: 0.6; cursor: wait; }
+.rf-msg { margin: 0; min-height: 1.2em; }
+.rf-msg.rf-error { color: #ff8a80; }
+.rf-done { padding: 20px; border: 1px solid var(--accent, #ecd760); background: rgba(255, 255, 255, 0.04); justify-items: start; }
+.rf-done p { margin: 0; font-weight: 700; }
+.rf-form[hidden], .rf-done[hidden] { display: none; }
+
+/* Caixa de relatos (só na wiki Soulmask: pages/caixa-relatos.html) */
+.inbox-filters { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 18px 0; }
+.inbox-filters label { display: grid; gap: 4px; font-weight: 700; }
+.inbox-filters select { padding: 6px 10px; background: rgba(0, 0, 0, 0.35); color: inherit; border: 1px solid rgba(255, 255, 255, 0.18); font: inherit; }
+#inbox { display: grid; gap: 12px; max-width: 900px; }
+.inbox-item { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(0, 0, 0, 0.25); }
+.inbox-item.is-done { opacity: 0.6; }
+.inbox-item header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inbox-item time { margin-left: auto; color: var(--muted, #a9a39a); font-size: 0.85rem; }
+.inbox-tag { padding: 2px 8px; border: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.8rem; font-weight: 700; }
+.inbox-bug { border-color: #e5484d; color: #ff8a80; }
+.inbox-idea { border-color: #4caf50; color: #8bd98e; }
+.inbox-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.inbox-contact { margin: 0; color: var(--muted, #a9a39a); overflow-wrap: anywhere; }
+.inbox-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.inbox-uid { user-select: all; padding: 2px 6px; background: rgba(255, 255, 255, 0.08); }

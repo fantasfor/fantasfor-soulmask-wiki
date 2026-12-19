@@ -1,0 +1,35 @@
+<section class="report-page inbox-page">
+  <header class="report-header">
+    <h1>Caixa de relatos</h1>
+    <p>O que chegou pelo Reportar / Sugestão da Soulmask, 7 Days, GW2 e StreamFantas. Só você vê esta página.</p>
+    <p id="inbox-count"></p>
+  </header>
+
+  <div class="inbox-filters" id="inbox-filters">
+    <label>Site
+      <select name="site">
+        <option value="">Todos</option>
+        <option value="soulmask">Soulmask</option>
+        <option value="7dtd">7 Days</option>
+        <option value="gw2">GW2</option>
+        <option value="streamfantas">StreamFantas</option>
+      </select>
+    </label>
+    <label>Tipo
+      <select name="kind">
+        <option value="">Todos</option>
+        <option value="bug">Problema</option>
+        <option value="idea">Sugestão</option>
+      </select>
+    </label>
+    <label>Situação
+      <select name="status">
+        <option value="new">Novos</option>
+        <option value="done">Resolvidos</option>
+        <option value="">Todos</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="inbox"></div>
+</section>

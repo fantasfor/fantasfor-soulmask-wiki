@@ -28,7 +28,10 @@ const initTierListPage = lazy('tierlist', 'initTierListPage');
 const initBuilderPage = lazy('builder', 'initBuilderPage');
 const initMapPage = lazy('map', 'initMapPage');
 const initFarmingPage = lazy('farming', 'initFarmingPage');
-const initReportPage = lazy('report', 'initReportPage');
+// ?v=: o Reportar trocou o Google Form pelo formulário próprio (o navegador não pode usar o arquivo antigo)
+const initReportPage = (root, params) => import('./pages/report.js?v=rf1').then((m) => m.initReportPage(root, params));
+// caixa de relatos (só o dono do site lê; fora do menu)
+const initInboxPage = (root, params) => import('./pages/inbox.js?v=rf1').then((m) => m.initInboxPage(root, params));
 const initSupportPage = lazy('support', 'initSupportPage');
 const initBossesPage = lazy('bosses', 'initBossesPage');
 const initComfortPage = lazy('comfort', 'initComfortPage');
@@ -67,6 +70,7 @@ const PAGE_INIT = {
   mapa: initMapPage,
   plantio: initFarmingPage,
   reportar: initReportPage,
+  'caixa-relatos': initInboxPage,
   apoie: initSupportPage,
   chefes: initBossesPage,
   conforto: initComfortPage,
