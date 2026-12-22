@@ -671,3 +671,23 @@ main.container {
 .home-game-version a { color: #e5c07b; text-decoration: none; }
 .home-game-version a:hover,
 .home-game-version a:focus-visible { text-decoration: underline; }
+
+/* selo pequeno nas páginas de dados (game-version.js, addVersionBadge) */
+.gv-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+}
+.gv-badge .gv-tag {
+  padding: 2px 8px;
+  border: 1px solid #2bb3b1;
+  color: #2bb3b1;
+  cursor: help;
+}
+.gv-badge a { color: #e5c07b; text-decoration: none; }
+.gv-badge a:hover,
+.gv-badge a:focus-visible { text-decoration: underline; }

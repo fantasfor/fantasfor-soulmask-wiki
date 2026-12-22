@@ -4,16 +4,22 @@
     "date": "2026-12-21",
     "pt": {
       "added": [
-        "Página inicial: os números da wiki (itens, receitas, criaturas, chefes e talentos) e, embaixo, de qual versão do jogo são os dados e quando foram conferidos, com o link para o que mudou no jogo"
+        "Página inicial: os números da wiki (itens, receitas, criaturas, chefes e talentos) e, embaixo, de qual versão do jogo são os dados e quando foram conferidos, com o link para o que mudou no jogo",
+        "Páginas de dados (itens, armas, armaduras, máscaras, criaturas, chefes, talentos, conquistas e outras): selo pequeno \"Dados da versão do jogo\" embaixo do título, com o link para as notas do jogo"
       ],
-      "changed": [],
+      "changed": [
+        "Página inicial: frase de apresentação nova, dizendo o que a wiki tem"
+      ],
       "fixed": []
     },
     "en": {
       "added": [
-        "Home page: the wiki numbers (items, recipes, creatures, bosses and talents) and, below them, which game version the data comes from and when it was checked, with a link to what changed in the game"
+        "Home page: the wiki numbers (items, recipes, creatures, bosses and talents) and, below them, which game version the data comes from and when it was checked, with a link to what changed in the game",
+        "Data pages (items, weapons, armor, masks, creatures, bosses, talents, achievements and more): small \"Data from game version\" badge under the title, with a link to the game notes"
       ],
-      "changed": [],
+      "changed": [
+        "Home page: new intro sentence saying what the wiki has"
+      ],
       "fixed": []
     }
   },  {

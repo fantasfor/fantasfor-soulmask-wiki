@@ -2,7 +2,7 @@
 // e, embaixo, a versão do jogo de onde os dados saíram.
 // Ao atualizar os dados para um patch novo, troque só GAME_VERSION abaixo.
 // Os dados saem do Soulmask Modkit (tools/uasset.py, CONTENT_DIR): a data dos arquivos dele mostra de qual patch eles são.
-import { t, getLang } from './i18n.js';
+import { t, getLang, locale } from './i18n.js';
 import { loadData } from './data.js';
 
 // 2026-12-21: Modkit de 13/11 = Soulmask 1.0 Patch #25 (12/11). Os patches #26 (11/12) e #27 (17/12) só trouxeram
@@ -25,14 +25,34 @@ const TXT = {
   },
 };
 
+// páginas que mostram dados tirados dos arquivos do jogo (ferramentas pessoais e comunidade ficam de fora)
+const DATA_PAGES = new Set([
+  'itens', 'receitas', 'bancada', 'armas', 'armaduras', 'alimentos', 'mascaras', 'talentos', 'criaturas', 'animais',
+  'chefes', 'conforto', 'cristais', 'maestria', 'proficiencia', 'atributos', 'plantio', 'eventos', 'conquistas',
+  'cacador', 'humor', 'comandos', 'calculos'
+]);
+
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// selo pequeno "Dados da versão X" no topo das páginas de dados, com link para as notas do jogo
+export function addVersionBadge(root, page) {
+  if (!root || !DATA_PAGES.has(page) || root.querySelector('.gv-badge')) return;
+  const s = TXT[getLang()] || TXT.pt;
+  const el = document.createElement('p');
+  el.className = 'gv-badge';
+  el.innerHTML = `<span class="gv-tag" title="${escAttr(s.tip)}">${escAttr(s.data.replace('{v}', GAME_VERSION.label))}</span>
+    <a href="${NOTES_URL}" target="_blank" rel="noopener noreferrer">${escAttr(s.notes)} ›</a>`;
+  const head = root.querySelector('.items-header') || root.querySelector('header') || root.querySelector('h1')?.parentElement;
+  if (head) head.appendChild(el); else root.prepend(el);
+}
 
 export async function renderHomeStats(root = document) {
   const stats = root.querySelector('#home-stats');
   if (stats) {
     try {
       const s = await loadData('stats');
-      stats.textContent = t('home.stats', s);
+      const fmt = Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Number(v).toLocaleString(locale())]));
+      stats.textContent = t('home.stats', fmt);
     } catch (e) { stats.textContent = ''; }
   }
   const el = root.querySelector('#home-game-version');
