@@ -645,3 +645,29 @@ main.container {
   font-family: "Cinzel", serif;
   font-size: 0.82rem;
 }
+
+/* Página inicial: números dos dados e versão do jogo (game-version.js) */
+.home-stats {
+  margin: 10px 0 0;
+  color: #2bb3b1;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.home-game-version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.home-game-version .gv-tag {
+  padding: 2px 8px;
+  border: 1px solid #2bb3b1;
+  color: #2bb3b1;
+}
+.home-game-version .gv-checked { color: #b9b3a6; }
+.home-game-version a { color: #e5c07b; text-decoration: none; }
+.home-game-version a:hover,
+.home-game-version a:focus-visible { text-decoration: underline; }

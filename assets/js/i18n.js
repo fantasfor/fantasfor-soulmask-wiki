@@ -620,7 +620,8 @@ const STRINGS = {
 
     // Home
     'home.welcome': 'Bem-vindo ao',
-    'home.subtitle': 'Uma wiki organizada para ajudar na navegação, builds, ferramentas e conteúdos do Soulmask.',
+    'home.subtitle': 'Uma wiki organizada do Soulmask, com itens, receitas, armas, armaduras, máscaras, criaturas, chefes e talentos tirados direto dos arquivos do jogo.',
+    'home.stats': '{items} itens · {recipes} receitas · {creatures} criaturas · {bosses} chefes e líderes · {talents} talentos',
     'home.qrAlt': 'QR code de contribuição',
     'home.supportBtn': 'Apoie o site',
     'footer.copyright': '© {year} Soulmask Fantasfor Wiki — feito por Fantasfor.',
@@ -2252,7 +2253,8 @@ const STRINGS = {
     'tier.level': 'Tier {rank}',
 
     'home.welcome': 'Welcome to the',
-    'home.subtitle': 'An organized wiki for navigation, builds, tools and content for Soulmask.',
+    'home.subtitle': 'An organized Soulmask wiki, with items, recipes, weapons, armor, masks, creatures, bosses and talents taken straight from the game files.',
+    'home.stats': '{items} items · {recipes} recipes · {creatures} creatures · {bosses} bosses and leaders · {talents} talents',
     'home.qrAlt': 'Donation QR code',
     'home.supportBtn': 'Support the site',
     'footer.copyright': '© {year} Soulmask Fantasfor Wiki — made by Fantasfor.',

@@ -1,4 +1,5 @@
-"""Índice da busca geral da barra lateral: assets/data/search-index.json.
+"""Índice da busca geral da barra lateral (assets/data/search-index.json) e números da página inicial
+(assets/data/stats.json).
 
 Lê os JSON já gerados (itens, criaturas, máscaras, talentos, conquistas, comandos) e grava uma lista compacta,
 carregada pelo site só quando a pessoa começa a digitar. Rodar depois de build_data / build_journey:
@@ -70,6 +71,19 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         json.dump(rows, f, ensure_ascii=False, separators=(",", ":"))
     print("search-index.json: %d linhas, %.0f KB" % (len(rows), os.path.getsize(out) / 1024))
+
+    # números da página inicial (stats.json): contados dos dados do site, nunca escritos à mão
+    creatures = load("creatures")
+    stats = {
+        "items": len(load("items")),
+        "recipes": len(load("recipes")),
+        "creatures": sum(1 for c in creatures if not c.get("rank")),
+        "bosses": sum(1 for c in creatures if c.get("rank")),
+        "talents": len(load("talents")),
+    }
+    with open(os.path.join(DATA, "stats.json"), "w", encoding="utf-8") as f:
+        json.dump(stats, f, ensure_ascii=False, separators=(",", ":"))
+    print("stats.json:", stats)
 
 
 if __name__ == "__main__":
