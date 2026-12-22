@@ -55,13 +55,8 @@ export async function renderHomeStats(root = document) {
       stats.textContent = t('home.stats', fmt);
     } catch (e) { stats.textContent = ''; }
   }
+  // página inicial: só "Atualização X", sem cor (pedido do dono em 22/12/2026)
   const el = root.querySelector('#home-game-version');
   if (!el) return;
-  const lang = getLang();
-  const s = TXT[lang] || TXT.pt;
-  const [y, m, d] = GAME_VERSION.date.split('-');
-  const date = lang === 'en' ? `${m}/${d}/${y}` : `${d}/${m}/${y}`;
-  el.innerHTML = `<span class="gv-tag" title="${escAttr(s.tip)}">${escAttr(s.data.replace('{v}', GAME_VERSION.label))}</span>
-    <span class="gv-checked">${escAttr(s.checked.replace('{d}', date))}</span>
-    <a href="${NOTES_URL}" target="_blank" rel="noopener noreferrer">${escAttr(s.notes)} ›</a>`;
+  el.textContent = (getLang() === 'en' ? 'Update ' : 'Atualização ') + GAME_VERSION.label;
 }

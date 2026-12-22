@@ -2,7 +2,7 @@ import { initUI } from './ui.js';
 import { initGdmbotStore } from './gdmbot-store.js?v=1';
 import { t, pick, getLang, setLang, applyI18n, locale } from './i18n.js';
 import { loadData, esc, normalize } from './data.js';
-import { renderHomeStats, addVersionBadge } from './game-version.js?v=gv3';
+import { renderHomeStats, addVersionBadge } from './game-version.js?v=gv4';
 import { initCloud, mountAccountWidget } from './cloud.js';
 import { trackPageView } from './analytics.js';
 import { initFavorites, initHomeFavGrid, pageIcon } from './favorites.js';

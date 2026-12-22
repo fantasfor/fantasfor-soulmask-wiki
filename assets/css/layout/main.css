@@ -691,3 +691,6 @@ main.container {
 .gv-badge a { color: #e5c07b; text-decoration: none; }
 .gv-badge a:hover,
 .gv-badge a:focus-visible { text-decoration: underline; }
+/* página inicial: números e versão do jogo sem cor (pedido do dono em 22/12/2026) */
+.home-stats { color: #d9d2c5 !important; }
+.home-game-version, .gv-home { display: block; margin: 6px 0 0; padding: 0; border: 0; color: #9a9284; font-size: 13px; }
